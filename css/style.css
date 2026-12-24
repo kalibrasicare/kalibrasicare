@@ -1,0 +1,24 @@
+/* KalibrasiCare — style.css
+ * Tahap awal: styling minimal untuk menguji Live Server.
+ * Design system lengkap dibangun pada Tahap 3.
+ */
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #F4F8FB;
+  color: #243746;
+  margin: 0;
+  padding: 24px;
+  line-height: 1.5;
+}
+
+h1 {
+  color: #123B56;
+  font-size: 24px;
+  margin: 0 0 8px;
+}
+
+p {
+  color: #718096;
+  margin: 0;
+}
