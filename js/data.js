@@ -1,4 +1,4 @@
-// KalibrasiCare — data.js
+// KalibrasiCare â€” data.js
 // Tahap 10.1: perluasan opsi, 6 tahap asisten, logika kondisional, rekomendasi terstruktur
 
 const DATA = {
@@ -71,8 +71,8 @@ const DATA = {
 
   countOptions: [
     { id: '1', label: '1 unit', info: 'Jumlah satu unit memudahkan pendataan awal.' },
-    { id: '2_5', label: '2–5 unit', info: 'Kelompokkan alat sejenis untuk memudahkan pemeriksaan.' },
-    { id: '6_10', label: '6–10 unit', info: 'Dengan jumlah ini, inventaris tertulis sangat membantu.' },
+    { id: '2_5', label: '2â€“5 unit', info: 'Kelompokkan alat sejenis untuk memudahkan pemeriksaan.' },
+    { id: '6_10', label: '6â€“10 unit', info: 'Dengan jumlah ini, inventaris tertulis sangat membantu.' },
     { id: 'gt_10', label: 'Lebih dari 10 unit', info: 'Prioritaskan alat berdasarkan frekuensi penggunaan.' },
     { id: 'unknown', label: 'Tidak mengetahui', info: 'Tidak masalah; dapat dicek bertahap melalui catatan internal.' }
   ],
@@ -162,7 +162,7 @@ const STEPS = [
     hint: 'Pilih satu peran yang paling mendekati.',
     type: 'single',
     optionKey: 'roleOptions',
-    info: 'Peran membantu melihat kebutuhan dari sudut pandang operasional Anda.'
+    info: 'Membantu melihat kebutuhan dari sisi operasional.'
   },
   {
     id: 'location',
@@ -171,7 +171,7 @@ const STEPS = [
     hint: 'Pilih wilayah di Kabupaten Tanah Datar, atau "Tidak disebutkan".',
     type: 'single',
     optionKey: 'locationOptions',
-    info: 'Lokasi kecamatan cukup untuk konteks wilayah; alamat lengkap tidak diminta.'
+    info: 'Cukup kecamatan; alamat lengkap tidak diminta.'
   },
   {
     id: 'instruments',
@@ -181,7 +181,7 @@ const STEPS = [
     type: 'multi',
     optionKey: 'instrumentOptions',
     grouped: true,
-    info: 'Pilihan instrumen membantu menyusun daftar awal yang perlu diperiksa.'
+    info: 'Membantu menyusun daftar awal yang perlu diperiksa.'
   },
   {
     id: 'count',
@@ -190,7 +190,7 @@ const STEPS = [
     hint: 'Perkiraan kasar saja sudah cukup.',
     type: 'single',
     optionKey: 'countOptions',
-    info: 'Rentang jumlah membantu menilai skala pendataan awal.',
+    info: 'Membantu menilai skala pendataan awal.',
     when: function (s) { return s.instruments && s.instruments.length > 0; }
   },
   {
@@ -200,7 +200,7 @@ const STEPS = [
     hint: 'Pilih yang paling menggambarkan kondisi umum.',
     type: 'single',
     optionKey: 'frequencyOptions',
-    info: 'Frekuensi penggunaan dapat membantu menyusun prioritas.',
+    info: 'Membantu menyusun prioritas pemeriksaan.',
     when: function (s) { return s.instruments && s.instruments.length > 0; }
   },
   {
@@ -210,7 +210,7 @@ const STEPS = [
     hint: 'Pilih satu kondisi yang paling mendekati.',
     type: 'single',
     optionKey: 'historyOptions',
-    info: 'Status riwayat membantu menentukan apakah Anda perlu memeriksa dokumen atau mengidentifikasi riwayat alat.'
+    info: 'Membantu menentukan langkah penelusuran riwayat.'
   },
   {
     id: 'documents',
@@ -219,7 +219,7 @@ const STEPS = [
     hint: 'Pilih satu kondisi yang paling mendekati.',
     type: 'single',
     optionKey: 'documentOptions',
-    info: 'Ketersediaan dokumen memudahkan penelusuran riwayat alat.',
+    info: 'Memudahkan penelusuran riwayat alat.',
     when: function (s) { return s.history && s.history !== 'never'; }
   },
   {
@@ -229,7 +229,7 @@ const STEPS = [
     hint: 'Pilih satu yang paling mendekati.',
     type: 'single',
     optionKey: 'scheduleOptions',
-    info: 'KalibrasiCare tidak menetapkan interval universal; jadwal mengikuti spesifikasi alat dan ketentuan yang berlaku.'
+    info: 'Jadwal mengikuti spesifikasi alat dan ketentuan yang berlaku.'
   },
   {
     id: 'barriers',
@@ -238,7 +238,7 @@ const STEPS = [
     hint: 'Pilih semua yang sesuai. "Tidak mengalami hambatan" bersifat eksklusif.',
     type: 'multi',
     optionKey: 'barrierOptions',
-    info: 'Hambatan membantu kami menyusun langkah persiapan yang lebih relevan untuk Anda.'
+    info: 'Membantu menyusun langkah persiapan yang relevan.'
   },
   {
     id: 'needs',
@@ -248,7 +248,7 @@ const STEPS = [
     type: 'multi',
     optionKey: 'needOptions',
     exclusiveId: 'unsure',
-    info: 'Kebutuhan informasi membantu menyusun ringkasan dan langkah berikutnya.'
+    info: 'Membantu menyusun ringkasan dan langkah berikutnya.'
   },
   {
     id: 'followUp',
@@ -257,7 +257,7 @@ const STEPS = [
     hint: 'Pilih satu yang paling sesuai.',
     type: 'single',
     optionKey: 'followUpOptions',
-    info: 'Ketertarikan tidak mengikat sebagai keputusan pembelian; hanya membantu menyiapkan langkah berikutnya.'
+    info: 'Tidak mengikat; hanya membantu menyiapkan langkah berikutnya.'
   }
 ];
 

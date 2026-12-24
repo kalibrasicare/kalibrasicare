@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KalibrasiCare â€” Panduan Awal Kalibrasi Instrumen Medis</title>
-  <meta name="description" content="Kenali kebutuhan kalibrasi alat kesehatan di fasilitas Anda melalui pemetaan sederhana dan ringkasan awal yang terarah.">
+  <title>KalibrasiCare — Panduan Awal Kalibrasi Alat Kesehatan</title>
+  <meta name="description" content="Kenali kebutuhan kalibrasi alat kesehatan di fasilitas Anda dengan pemetaan sederhana.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
@@ -31,39 +31,38 @@
     <section id="home" class="section">
       <div class="container">
         <div class="hero">
-          <span class="badge">Panduan Awal Kalibrasi Instrumen Medis</span>
+          <span class="badge">Panduan Awal Kalibrasi</span>
           <h1>Kenali kebutuhan kalibrasi alat kesehatan di fasilitas Anda.</h1>
-          <p class="lead">Pengelolaan instrumen yang lebih terarah, dimulai dari pemetaan sederhana sebelum menghubungi penyedia layanan kalibrasi.</p>
+          <p class="lead">Pemetaan sederhana sebelum menghubungi penyedia layanan. Cukup pilih, tanpa formulir panjang.</p>
           <div class="hero-actions">
             <button class="btn btn-primary" data-nav="assistant">Mulai Identifikasi Kebutuhan</button>
             <button class="btn btn-ghost" data-nav="knowledge">Pelajari Dasar Kalibrasi</button>
           </div>
 
-          <!-- Institutional trust strip: menegaskan ini inisiatif akademik, bukan penjualan -->
           <div class="hero-trust">
             <div class="institutional-lockup">
               <img src="assets/logo-unand.png" alt="Universitas Andalas" class="inst-logo" onerror="this.style.display='none'">
               <span class="inst-divider" aria-hidden="true"></span>
               <img src="assets/logo-feb-unand.png" alt="FEB Universitas Andalas" class="inst-logo" onerror="this.style.display='none'">
-              <span class="inst-text">Inisiatif edukasi &amp; riset pasar â€¢ FEB Universitas Andalas</span>
+              <span class="inst-text">Inisiatif edukasi &amp; riset pasar • FEB Universitas Andalas</span>
             </div>
           </div>
 
-          <p class="disclaimer"><strong>Inisiatif independen mahasiswa FEB Universitas Andalas.</strong> Bukan layanan resmi IDSurvey, SUCOFINDO, BPJPH, atau penentu kewajiban kalibrasi. Alat bantu pemetaan awal untuk persiapan konsultasi.</p>
+          <p class="disclaimer"><strong>Inisiatif mahasiswa FEB Universitas Andalas.</strong> Bukan layanan resmi IDSurvey atau SUCOFINDO.</p>
         </div>
 
         <div class="feature-grid">
           <div class="feature-card">
             <h3>Pemetaan cepat</h3>
-            <p>Pilih kondisi fasilitas dan instrumen melalui klik sederhana dalam 1â€“3 menit, tanpa mengisi formulir panjang.</p>
+            <p>Pilih kondisi fasilitas dan alat dalam 1–3 menit.</p>
           </div>
           <div class="feature-card">
-            <h3>Peta kebutuhan interaktif</h3>
-            <p>Setiap pilihan memperbarui ringkasan kebutuhan Anda secara langsung agar mudah dibaca dan dijadikan bahan diskusi.</p>
+            <h3>Peta interaktif</h3>
+            <p>Ringkasan kebutuhan langsung diperbarui setiap pilihan.</p>
           </div>
           <div class="feature-card">
-            <h3>Arahan awal yang jelas</h3>
-            <p>Dapatkan gambaran langkah persiapan, daftar informasi yang perlu disiapkan, dan saran tindak lanjut.</p>
+            <h3>Arahan awal</h3>
+            <p>Dapatkan daftar persiapan dan saran tindak lanjut.</p>
           </div>
         </div>
       </div>
@@ -108,32 +107,31 @@
         <div class="result-header">
           <span class="badge">Ringkasan Anda</span>
           <h2>Ringkasan Kebutuhan</h2>
-          <p class="lead">Ringkasan berikut disusun berdasarkan pilihan Anda sebagai bahan persiapan awal sebelum berkonsultasi.</p>
+          <p class="lead">Bahan persiapan awal sebelum berkonsultasi dengan penyedia layanan.</p>
         </div>
 
         <div class="result-grid" id="resultGrid"></div>
 
         <div class="result-actions">
           <button class="btn btn-primary" id="btnCopySummary">Salin Ringkasan</button>
-          <button class="btn btn-secondary" id="btnDownloadSummary">Unduh Ringkasan (.txt)</button>
+          <button class="btn btn-secondary" id="btnDownloadSummary">Unduh (.txt)</button>
           <button class="btn btn-ghost" id="btnRestart">Ulangi dari Awal</button>
         </div>
 
         <div class="submission-panel" id="submissionPanel">
-          <h3>Kontribusi Data Riset Pasar (Opsional)</h3>
+          <h3>Kontribusi Data Riset (Opsional)</h3>
           <p class="submission-origin">
-            Dikelola oleh tim riset mahasiswa FEB Universitas Andalas untuk analisis kebutuhan layanan â€” bukan penawaran komersial.
+            Dikelola mahasiswa FEB Universitas Andalas — bukan layanan resmi IDSurvey/SUCOFINDO dan bukan penawaran komersial. Data tidak memuat informasi pasien.
           </p>
-          <p>Anda dapat menyumbangkan jawaban secara sukarela untuk membantu memahami kebutuhan kalibrasi di fasilitas kesehatan. Data tidak memuat informasi pasien.</p>
 
           <div class="consent-list">
             <label class="consent-item">
               <input type="checkbox" id="consentResearch">
-              <span>Saya setuju jawaban ini disimpan untuk keperluan riset pasar edukasi (maksimal 12 bulan).</span>
+              <span>Saya setuju jawaban disimpan untuk riset (maks. 12 bulan).</span>
             </label>
             <label class="consent-item">
               <input type="checkbox" id="consentContact">
-              <span>Saya bersedia dihubungi melalui WhatsApp untuk informasi lanjutan (opsional).</span>
+              <span>Saya bersedia dihubungi via WhatsApp (opsional).</span>
             </label>
           </div>
 
@@ -150,11 +148,11 @@
 
           <div class="submission-status" id="submissionStatus"></div>
 
-          <button class="btn btn-primary" id="btnSubmit" disabled>Kirim ke Basis Data Riset</button>
+          <button class="btn btn-primary" id="btnSubmit" disabled>Kirim Data Riset</button>
           <p class="submission-note" id="submissionNote"></p>
         </div>
 
-        <p class="disclaimer"><strong>Catatan akhir:</strong> KalibrasiCare bukan layanan resmi IDSurvey atau SUCOFINDO. Kesesuaian instrumen perlu dikonfirmasi berdasarkan spesifikasi alat, parameter pengukuran, metode, dan ruang lingkup laboratorium yang relevan.</p>
+        <p class="disclaimer"><strong>Catatan:</strong> Kesesuaian alat mengikuti spesifikasi, metode, dan ruang lingkup lab. Bukan layanan resmi IDSurvey atau SUCOFINDO.</p>
       </div>
     </section>
 
@@ -163,64 +161,64 @@
       <div class="container">
         <div class="section-header">
           <span class="badge">Pusat Pengetahuan</span>
-          <h2>Memahami Kalibrasi Alat Kesehatan</h2>
-          <p class="lead">Penjelasan ringkas agar Anda lebih siap sebelum berkonsultasi dengan penyedia layanan.</p>
+          <h2>Dasar Kalibrasi Alat Kesehatan</h2>
+          <p class="lead">Ringkasan singkat sebelum Anda berkonsultasi.</p>
         </div>
 
         <div class="knowledge-grid">
           <article class="knowledge-card">
             <h3>Apa itu kalibrasi?</h3>
-            <p>Kalibrasi adalah proses membandingkan hasil pengukuran alat dengan standar yang tertelusur untuk mengetahui penyimpangan alat. Proses ini membantu memastikan alat bekerja sesuai spesifikasi yang ditetapkan.</p>
+            <p>Membandingkan hasil pengukuran alat dengan standar tertelusur untuk mengetahui penyimpangan alat.</p>
           </article>
           <article class="knowledge-card">
-            <h3>Kalibrasi vs pengujian fungsi</h3>
-            <p>Pengujian fungsi memeriksa apakah alat bekerja sesuai fungsi dasarnya. Kalibrasi memeriksa kesesuaian nilai ukur terhadap standar. Keduanya saling melengkapi, bukan pengganti satu sama lain.</p>
+            <h3>Kalibrasi vs uji fungsi</h3>
+            <p>Uji fungsi memeriksa fungsi dasar alat; kalibrasi memeriksa kesesuaian nilai ukur. Keduanya saling melengkapi.</p>
           </article>
           <article class="knowledge-card">
             <h3>Kalibrasi vs pemeliharaan</h3>
-            <p>Pemeliharaan adalah perawatan rutin agar alat tetap berfungsi. Kalibrasi adalah verifikasi nilai ukur. Pemeliharaan yang baik mendukung hasil kalibrasi yang konsisten.</p>
+            <p>Pemeliharaan adalah perawatan rutin; kalibrasi adalah verifikasi nilai ukur.</p>
           </article>
           <article class="knowledge-card">
             <h3>Mengapa penting?</h3>
-            <p>Hasil pengukuran yang tidak akurat dapat memengaruhi keputusan klinis. Kalibrasi membantu memastikan alat memberikan informasi yang dapat dipercaya.</p>
+            <p>Pengukuran yang akurat mendukung keputusan klinis yang lebih dapat dipercaya.</p>
           </article>
         </div>
 
         <div class="knowledge-section">
-          <h3>Instrumen Umum</h3>
-          <p>Berikut contoh instrumen yang sering ditemui di fasilitas kesehatan. Daftar ini bukan daftar wajib dan bukan penentuan ruang lingkup layanan.</p>
+          <h3>Contoh Instrumen</h3>
+          <p>Bukan daftar wajib dan bukan penentuan ruang lingkup layanan.</p>
           <div class="instrument-grid">
-            <div class="instrument-item"><strong>Tensimeter</strong><span>Pengukuran tekanan darah</span></div>
-            <div class="instrument-item"><strong>Termometer</strong><span>Pengukuran suhu tubuh</span></div>
-            <div class="instrument-item"><strong>Timbangan Medis</strong><span>Pengukuran berat badan</span></div>
-            <div class="instrument-item"><strong>ECG/EKG</strong><span>Perekaman aktivitas listrik jantung</span></div>
-            <div class="instrument-item"><strong>Patient Monitor</strong><span>Pemantauan tanda vital</span></div>
-            <div class="instrument-item"><strong>Inkubator</strong><span>Pengaturan suhu dan kelembapan bayi</span></div>
+            <div class="instrument-item"><strong>Tensimeter</strong><span>Tekanan darah</span></div>
+            <div class="instrument-item"><strong>Termometer</strong><span>Suhu tubuh</span></div>
+            <div class="instrument-item"><strong>Timbangan Medis</strong><span>Berat badan</span></div>
+            <div class="instrument-item"><strong>ECG/EKG</strong><span>Aktivitas listrik jantung</span></div>
+            <div class="instrument-item"><strong>Patient Monitor</strong><span>Tanda vital</span></div>
+            <div class="instrument-item"><strong>Inkubator</strong><span>Suhu &amp; kelembapan bayi</span></div>
             <div class="instrument-item"><strong>Ventilator</strong><span>Bantuan pernapasan</span></div>
             <div class="instrument-item"><strong>Suction Pump</strong><span>Pengisapan cairan</span></div>
             <div class="instrument-item"><strong>Blood Warmer</strong><span>Penghangat darah</span></div>
             <div class="instrument-item"><strong>Defibrillator</strong><span>Kejut listrik jantung</span></div>
-            <div class="instrument-item"><strong>Instrumen Lab</strong><span>Pengukuran sampel laboratorium</span></div>
+            <div class="instrument-item"><strong>Instrumen Lab</strong><span>Sampel laboratorium</span></div>
           </div>
         </div>
 
         <div class="knowledge-section">
           <h3>Pertanyaan Umum</h3>
           <details class="faq">
-            <summary>Apakah semua alat kesehatan wajib dikalibrasi?</summary>
-            <p>Ketentuan kewajiban kalibrasi bergantung pada jenis alat, regulasi yang berlaku, dan kebijakan fasilitas. KalibrasiCare tidak menentukan kewajiban hukum. Konsultasikan dengan penyedia yang kompeten atau unit internal yang relevan.</p>
+            <summary>Apakah semua alat wajib dikalibrasi?</summary>
+            <p>Ketentuan bergantung pada jenis alat, regulasi, dan kebijakan fasilitas. KalibrasiCare tidak menentukan kewajiban hukum.</p>
           </details>
           <details class="faq">
-            <summary>Berapa interval kalibrasi yang tepat?</summary>
-            <p>Interval kalibrasi berbeda tergantung jenis alat, frekuensi penggunaan, rekomendasi pabrikan, dan kebijakan fasilitas. KalibrasiCare tidak menetapkan interval universal.</p>
+            <summary>Berapa interval kalibrasinya?</summary>
+            <p>Berbeda tiap alat, mengikuti rekomendasi pabrikan, frekuensi penggunaan, dan kebijakan fasilitas.</p>
           </details>
           <details class="faq">
-            <summary>Apakah hasil kalibrasi menjamin alat memenuhi standar?</summary>
-            <p>Hasil kalibrasi menunjukkan penyimpangan alat pada kondisi pengukuran tertentu. Kesesuaian dengan standar tetap harus dikonfirmasi berdasarkan spesifikasi alat, parameter, metode, dan laboratorium yang relevan.</p>
+            <summary>Apakah hasil kalibrasi menjamin standar?</summary>
+            <p>Hasil kalibrasi menunjukkan penyimpangan pada kondisi pengukuran tertentu. Kesesuaian dikonfirmasi sesuai spesifikasi dan ruang lingkup lab.</p>
           </details>
           <details class="faq">
-            <summary>Di mana saya bisa mendapatkan layanan kalibrasi?</summary>
-            <p>Layanan kalibrasi dapat disediakan oleh laboratorium terakreditasi atau unit internal fasilitas. KalibrasiCare tidak mengklaim ruang lingkup layanan institusi mana pun. Hubungi penyedia yang relevan untuk informasi lebih lanjut.</p>
+            <summary>Di mana mencari layanan kalibrasi?</summary>
+            <p>Lab terakreditasi atau unit internal fasilitas. KalibrasiCare tidak mengklaim ruang lingkup institusi mana pun.</p>
           </details>
         </div>
       </div>
@@ -242,30 +240,30 @@
           </div>
           <div class="about-institutional-text">
             <h3>Inisiatif Akademik FEB Universitas Andalas</h3>
-            <p>KalibrasiCare dikembangkan sebagai proyek independen mahasiswa Fakultas Ekonomi dan Bisnis Universitas Andalas untuk edukasi dan pemetaan kebutuhan layanan di fasilitas kesehatan. Website ini bukan kanal penjualan, bukan layanan resmi SUCOFINDO atau IDSurvey, dan bukan alat penetapan kewajiban hukum.</p>
+            <p>Alat bantu edukasi dan riset pasar independen. Bukan kanal penjualan, bukan layanan resmi IDSurvey atau SUCOFINDO.</p>
           </div>
         </div>
 
         <div class="about-grid">
           <article class="about-card">
-            <h3>Tujuan Pengumpulan Data</h3>
-            <p>Jawaban yang dikirim secara sukarela membantu memahami kebutuhan awal kalibrasi fasilitas kesehatan. Data tidak memuat data pasien, diagnosis, atau hasil pemeriksaan.</p>
+            <h3>Tujuan Data</h3>
+            <p>Jawaban sukarela membantu memahami kebutuhan kalibrasi fasilitas. Tanpa data pasien atau diagnosis.</p>
           </article>
           <article class="about-card">
-            <h3>Privasi &amp; Penyimpanan</h3>
-            <p>Kontak WhatsApp bersifat opsional dan persetujuannya terpisah dari penelitian. Data disimpan maksimal 12 bulan dan tidak dibagikan otomatis kepada pihak lain tanpa dasar yang sesuai.</p>
+            <h3>Privasi</h3>
+            <p>Kontak WhatsApp opsional dan persetujuannya terpisah. Data disimpan maksimal 12 bulan.</p>
           </article>
           <article class="about-card">
-            <h3>Batasan Layanan</h3>
-            <p>KalibrasiCare bukan layanan resmi SUCOFINDO, IDSurvey, BPJPH, atau institusi lain. Kesesuaian instrumen perlu dikonfirmasi berdasarkan spesifikasi alat, parameter, metode, dan ruang lingkup laboratorium.</p>
+            <h3>Batasan</h3>
+            <p>Bukan layanan resmi IDSurvey, SUCOFINDO, atau BPJPH. Kesesuaian alat mengikuti spesifikasi dan ruang lingkup lab.</p>
           </article>
           <article class="about-card">
-            <h3>Kontak Pengelola</h3>
-            <p>Untuk pertanyaan tentang proyek ini, hubungi tim pengelola melalui kanal resmi kegiatan mahasiswa FEB Universitas Andalas.</p>
+            <h3>Kontak</h3>
+            <p>Pertanyaan proyek dapat disampaikan melalui kanal resmi kegiatan mahasiswa FEB Universitas Andalas.</p>
           </article>
         </div>
 
-        <p class="disclaimer">Semua rekomendasi bersifat edukatif dan tidak menetapkan tarif, interval universal, atau jaminan kepatuhan regulasi.</p>
+        <p class="disclaimer">Rekomendasi bersifat edukatif, tanpa tarif atau interval universal.</p>
       </div>
     </section>
   </main>
@@ -276,9 +274,9 @@
         <img src="assets/logo-unand.png" alt="Universitas Andalas" class="inst-logo" onerror="this.style.display='none'">
         <span class="inst-divider inst-divider-light" aria-hidden="true"></span>
         <img src="assets/logo-feb-unand.png" alt="FEB Universitas Andalas" class="inst-logo" onerror="this.style.display='none'">
-        <span class="footer-lockup-text">Proyek independen mahasiswa FEB Universitas Andalas</span>
+        <span class="footer-lockup-text">Inisiatif mahasiswa FEB Universitas Andalas</span>
       </div>
-      <p class="footer-small">Bukan layanan resmi IDSurvey, SUCOFINDO, BPJPH, atau institusi lain.</p>
+      <p class="footer-small">Bukan layanan resmi IDSurvey, SUCOFINDO, atau BPJPH.</p>
     </div>
   </footer>
 

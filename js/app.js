@@ -1,4 +1,4 @@
-// KalibrasiCare â€” app.js
+// KalibrasiCare Ã¢â‚¬â€ app.js
 // Tahap 10.1: 6 tahap pertanyaan kondisional, feedback kontekstual setiap klik,
 // hasil terstruktur, dan tetap mempertahankan ID, navigasi, salin/unduh, serta submission.
 
@@ -163,7 +163,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (els.progressFill) els.progressFill.style.width = pct + '%';
     if (els.progressLabel) {
       var stage = activeSteps[idx] ? activeSteps[idx].stage : '';
-      els.progressLabel.textContent = 'Langkah ' + current + ' dari ' + total + (stage ? ' â€¢ ' + stage : '');
+      els.progressLabel.textContent = 'Langkah ' + current + ' dari ' + total + (stage ? ' Ã¢â‚¬Â¢ ' + stage : '');
     }
   }
 
@@ -403,8 +403,8 @@ document.addEventListener('DOMContentLoaded', function () {
     var hasCore = !!(state.facility && state.instruments.length > 0 && state.history && state.barriers.length > 0);
     var readinessLabel = hasCore ? 'Profil Awal Lengkap' : 'Perlu Melengkapi Data';
     var readinessNote = hasCore
-      ? 'Ringkasan awal Anda sudah cukup untuk dijadikan bahan konsultasi. Kesesuaian ruang lingkup tetap dikonfirmasi ke penyedia.'
-      : 'Lengkapi pilihan di halaman Asisten agar rekomendasi lebih spesifik.';
+      ? 'Ringkasan awal siap dijadikan bahan konsultasi.'
+      : 'Lengkapi pilihan agar ringkasan lebih spesifik.';
 
     var summaryCard = document.createElement('div');
     summaryCard.className = 'result-card full';
@@ -524,7 +524,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function buildSummaryText() {
     var lines = [];
-    lines.push('KALIBRASICARE â€” RINGKASAN KEBUTUHAN AWAL KALIBRASI');
+    lines.push('KALIBRASICARE Ã¢â‚¬â€ RINGKASAN KEBUTUHAN AWAL KALIBRASI');
     lines.push('==================================================');
     lines.push('');
 
@@ -659,9 +659,9 @@ document.addEventListener('DOMContentLoaded', function () {
     if (state.submitted) {
       els.submissionStatus.className = 'submission-status success';
       els.submissionStatus.innerHTML =
-        '<strong>Terima kasih.</strong> Jawaban Anda telah tersimpan' +
+        '<strong>Terima kasih!</strong> Jawaban Anda telah tersimpan' +
         (state.responseId ? ' (ID: ' + escapeHtml(state.responseId) + ')' : '') +
-        '.<div class="status-sub">KalibrasiCare adalah inisiatif independen FEB Universitas Andalas — bukan layanan resmi IDSurvey atau SUCOFINDO.</div>';
+        '.<div class="status-sub">Inisiatif FEB Universitas Andalas — bukan layanan resmi IDSurvey/SUCOFINDO.</div>';
       els.btnSubmit.disabled = true;
       els.btnSubmit.textContent = 'Sudah Terkirim';
     } else if (state.submitStatus === 'loading') {
@@ -677,8 +677,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (els.submissionNote) {
       els.submissionNote.textContent = Submission.isConfigured()
-        ? 'Data dikirim ke backend Google Sheets dan dikonfirmasi sebelum status sukses ditampilkan.'
-        : 'Mode demo: endpoint belum dikonfigurasi. Data tidak benar-benar dikirim.';
+        ? 'Hanya dikirim setelah Anda menyetujui. Data tanpa informasi pasien.'
+        : 'Mode demo: data belum dikirim ke server.';
     }
   }
 
