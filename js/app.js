@@ -1,5 +1,6 @@
 // KalibrasiCare — app.js
-// Tahap 5: Interactive Assistant (state, render pertanyaan, navigasi, draft localStorage)
+// Tahap 5: Interactive Assistant
+// Tahap 7: Result Page, salin/unduh ringkasan, restart, panel persetujuan & input opsional
 
 document.addEventListener('DOMContentLoaded', function () {
   var STORAGE_KEY = 'kalibrasicare_state_v1';
@@ -10,7 +11,11 @@ document.addEventListener('DOMContentLoaded', function () {
     instruments: [],
     history: null,
     barriers: [],
-    note: ''
+    note: '',
+    facilityName: '',
+    whatsapp: '',
+    consentResearch: false,
+    consentContact: false
   };
 
   var els = {
@@ -20,7 +25,17 @@ document.addEventListener('DOMContentLoaded', function () {
     mindmapWrapper: document.getElementById('mindmapWrapper'),
     btnBack: document.getElementById('btnBack'),
     btnNext: document.getElementById('btnNext'),
-    resultGrid: document.getElementById('resultGrid')
+    resultGrid: document.getElementById('resultGrid'),
+    btnCopySummary: document.getElementById('btnCopySummary'),
+    btnDownloadSummary: document.getElementById('btnDownloadSummary'),
+    btnRestart: document.getElementById('btnRestart'),
+    consentResearch: document.getElementById('consentResearch'),
+    consentContact: document.getElementById('consentContact'),
+    facilityNameInput: document.getElementById('facilityNameInput'),
+    whatsappInput: document.getElementById('whatsappInput'),
+    submissionStatus: document.getElementById('submissionStatus'),
+    btnSubmit: document.getElementById('btnSubmit'),
+    submissionNote: document.getElementById('submissionNote')
   };
 
   function escapeHtml(str) {
@@ -42,15 +57,47 @@ document.addEventListener('DOMContentLoaded', function () {
       var raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return;
       var parsed = JSON.parse(raw);
+
       if (typeof parsed.stepIndex === 'number') state.stepIndex = parsed.stepIndex;
       if (parsed.facility !== undefined) state.facility = parsed.facility;
       if (Array.isArray(parsed.instruments)) state.instruments = parsed.instruments;
       if (parsed.history !== undefined) state.history = parsed.history;
       if (Array.isArray(parsed.barriers)) state.barriers = parsed.barriers;
       if (typeof parsed.note === 'string') state.note = parsed.note;
+      if (typeof parsed.facilityName === 'string') state.facilityName = parsed.facilityName;
+      if (typeof parsed.whatsapp === 'string') state.whatsapp = parsed.whatsapp;
+      if (typeof parsed.consentResearch === 'boolean') state.consentResearch = parsed.consentResearch;
+      if (typeof parsed.consentContact === 'boolean') state.consentContact = parsed.consentContact;
+
       if (state.stepIndex < 0 || state.stepIndex >= STEPS.length) state.stepIndex = 0;
     } catch (e) {
       console.warn('[KalibrasiCare] Gagal memuat draft:', e);
+    }
+  }
+
+  function clearState() {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (e) {}
+
+    state.stepIndex = 0;
+    state.facility = null;
+    state.instruments = [];
+    state.history = null;
+    state.barriers = [];
+    state.note = '';
+    state.facilityName = '';
+    state.whatsapp = '';
+    state.consentResearch = false;
+    state.consentContact = false;
+
+    if (els.consentResearch) els.consentResearch.checked = false;
+    if (els.consentContact) els.consentContact.checked = false;
+    if (els.facilityNameInput) els.facilityNameInput.value = '';
+    if (els.whatsappInput) els.whatsappInput.value = '';
+    if (els.submissionStatus) {
+      els.submissionStatus.className = 'submission-status';
+      els.submissionStatus.textContent = '';
     }
   }
 
@@ -63,12 +110,8 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    if (id === 'assistant') {
-      renderAssistant();
-    }
-    if (id === 'result') {
-      renderResultPlaceholder();
-    }
+    if (id === 'assistant') renderAssistant();
+    if (id === 'result') renderResult();
     console.log('[KalibrasiCare] Section aktif:', id);
   }
 
@@ -237,9 +280,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function updateButtons(step) {
-    if (els.btnBack) {
-      els.btnBack.disabled = state.stepIndex === 0;
-    }
+    if (els.btnBack) els.btnBack.disabled = state.stepIndex === 0;
     if (!els.btnNext) return;
 
     var canProceed = false;
@@ -287,27 +328,283 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
-  function renderResultPlaceholder() {
-    if (!els.resultGrid) return;
-    var fLabel = state.facility
-      ? (DATA.facilityOptions.find(function (x) { return x.id === state.facility; }) || {}).label
-      : '-';
-    var hLabel = state.history
-      ? (DATA.historyOptions.find(function (x) { return x.id === state.history; }) || {}).label
-      : '-';
+  // --- Result Page (Tahap 7) ---
 
-    els.resultGrid.innerHTML =
-      '<div class="result-card full">' +
-      '<h3>Pratinjau Tahap 5</h3>' +
-      '<p>Ringkasan lengkap, checklist persiapan, dan rekomendasi dinamis akan diaktifkan pada <strong>TAHAP 7</strong>.</p>' +
-      '<p style="margin-top:8px;"><strong>Fasilitas:</strong> ' + escapeHtml(fLabel) + '<br>' +
-      '<strong>Riwayat:</strong> ' + escapeHtml(hLabel) + '<br>' +
-      '<strong>Jumlah instrumen dipilih:</strong> ' + state.instruments.length + '<br>' +
-      '<strong>Jumlah hambatan dipilih:</strong> ' + state.barriers.length + '</p>' +
-      '</div>';
+  function renderResult() {
+    if (!els.resultGrid) return;
+    els.resultGrid.innerHTML = '';
+
+    var note = (state.note || '').trim();
+
+    // 1. Jenis Fasilitas
+    if (state.facility) {
+      var f = findOptionById(DATA.facilityOptions, state.facility);
+      if (f) {
+        var c1 = document.createElement('div');
+        c1.className = 'result-card';
+        c1.innerHTML =
+          '<h3>Jenis Fasilitas</h3>' +
+          '<div class="result-tags"><span class="result-tag">' + escapeHtml(f.label) + '</span></div>';
+        els.resultGrid.appendChild(c1);
+      }
+    }
+
+    // 2. Instrumen Teridentifikasi
+    if (state.instruments && state.instruments.length > 0) {
+      var insts = state.instruments
+        .map(function (id) { return findOptionById(DATA.instrumentOptions, id); })
+        .filter(Boolean);
+      if (insts.length) {
+        var c2 = document.createElement('div');
+        c2.className = 'result-card';
+        var tags = insts.map(function (i) {
+          var lbl = i.label;
+          if (i.id === 'other' && note) lbl = 'Lainnya: ' + note;
+          return '<span class="result-tag">' + escapeHtml(lbl) + '</span>';
+        }).join('');
+        c2.innerHTML = '<h3>Instrumen Teridentifikasi</h3><div class="result-tags">' + tags + '</div>';
+        els.resultGrid.appendChild(c2);
+      }
+    }
+
+    // 3. Riwayat Kalibrasi
+    if (state.history) {
+      var h = findOptionById(DATA.historyOptions, state.history);
+      if (h) {
+        var c3 = document.createElement('div');
+        c3.className = 'result-card';
+        c3.innerHTML =
+          '<h3>Riwayat Kalibrasi</h3>' +
+          '<div class="result-tags"><span class="result-tag">' + escapeHtml(h.label) + '</span></div>';
+        els.resultGrid.appendChild(c3);
+      }
+    }
+
+    // 4. Hambatan
+    if (state.barriers && state.barriers.length > 0) {
+      var bars = state.barriers
+        .map(function (id) { return findOptionById(DATA.barrierOptions, id); })
+        .filter(Boolean);
+      if (bars.length) {
+        var c4 = document.createElement('div');
+        c4.className = 'result-card';
+        var btags = bars.map(function (b) {
+          var lbl = b.label;
+          if (b.id === 'other' && note) lbl = 'Lainnya: ' + note;
+          return '<span class="result-tag">' + escapeHtml(lbl) + '</span>';
+        }).join('');
+        c4.innerHTML = '<h3>Hambatan</h3><div class="result-tags">' + btags + '</div>';
+        els.resultGrid.appendChild(c4);
+      }
+    }
+
+    // 5. Checklist Persiapan (full)
+    var checklist = buildPreparationChecklist(state);
+    var c5 = document.createElement('div');
+    c5.className = 'result-card full';
+    c5.innerHTML =
+      '<h3>Yang Perlu Dipersiapkan</h3>' +
+      '<ul class="recommendation-list">' +
+      checklist.map(function (item) { return '<li>' + escapeHtml(item) + '</li>'; }).join('') +
+      '</ul>';
+    els.resultGrid.appendChild(c5);
+
+    // 6. Rekomendasi Awal (full)
+    var recs = buildRecommendations(state);
+    var c6 = document.createElement('div');
+    c6.className = 'result-card full';
+    c6.innerHTML =
+      '<h3>Rekomendasi Awal</h3>' +
+      '<ul class="recommendation-list">' +
+      recs.map(function (r) { return '<li>' + escapeHtml(r) + '</li>'; }).join('') +
+      '</ul>';
+    els.resultGrid.appendChild(c6);
+
+    syncSubmissionForm();
   }
 
-  // Event navigasi utama
+  function buildSummaryText() {
+    var lines = [];
+    lines.push('KALIBRASICARE — RINGKASAN KEBUTUHAN AWAL KALIBRASI');
+    lines.push('==================================================');
+    lines.push('');
+
+    if (state.facility) {
+      var f = findOptionById(DATA.facilityOptions, state.facility);
+      if (f) lines.push('Jenis Fasilitas: ' + f.label);
+    }
+
+    if (state.instruments && state.instruments.length > 0) {
+      var instLabels = state.instruments
+        .map(function (id) {
+          var i = findOptionById(DATA.instrumentOptions, id);
+          return i ? i.label : null;
+        })
+        .filter(Boolean);
+      if (instLabels.length) lines.push('Instrumen: ' + instLabels.join(', '));
+    }
+
+    if (state.history) {
+      var h = findOptionById(DATA.historyOptions, state.history);
+      if (h) lines.push('Riwayat Kalibrasi: ' + h.label);
+    }
+
+    if (state.barriers && state.barriers.length > 0) {
+      var barLabels = state.barriers
+        .map(function (id) {
+          var b = findOptionById(DATA.barrierOptions, id);
+          return b ? b.label : null;
+        })
+        .filter(Boolean);
+      if (barLabels.length) lines.push('Hambatan: ' + barLabels.join(', '));
+    }
+
+    var note = (state.note || '').trim();
+    var hasOther =
+      (state.instruments && state.instruments.indexOf('other') >= 0) ||
+      (state.barriers && state.barriers.indexOf('other') >= 0);
+    if (hasOther && note) lines.push('Catatan tambahan: ' + note);
+
+    lines.push('');
+    lines.push('YANG PERLU DIPERSIAPKAN:');
+    buildPreparationChecklist(state).forEach(function (item) {
+      lines.push('- ' + item);
+    });
+
+    lines.push('');
+    lines.push('REKOMENDASI AWAL:');
+    buildRecommendations(state).forEach(function (r) {
+      lines.push('- ' + r);
+    });
+
+    lines.push('');
+    lines.push('CATATAN PENTING:');
+    lines.push('Kesesuaian instrumen harus dikonfirmasi berdasarkan spesifikasi alat,');
+    lines.push('parameter pengukuran, metode, dan ruang lingkup laboratorium yang relevan.');
+    lines.push('KalibrasiCare adalah proyek edukasi mahasiswa Universitas Andalas.');
+    lines.push('Bukan layanan resmi SUCOFINDO, IDSurvey, BPJPH, atau institusi lain.');
+
+    return lines.join('\n');
+  }
+
+  function showToast(message, isError) {
+    var existing = document.querySelector('.kc-toast');
+    if (existing) existing.remove();
+
+    var toast = document.createElement('div');
+    toast.className = 'kc-toast' + (isError ? ' error' : '');
+    toast.textContent = message;
+    document.body.appendChild(toast);
+
+    setTimeout(function () {
+      toast.classList.add('hide');
+      setTimeout(function () { toast.remove(); }, 300);
+    }, 2400);
+  }
+
+  function copySummary() {
+    var text = buildSummaryText();
+
+    function fallbackCopy() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Ringkasan berhasil disalin.');
+      } catch (e) {
+        showToast('Gagal menyalin. Salin manual dari Unduh Ringkasan.', true);
+      }
+      document.body.removeChild(ta);
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        showToast('Ringkasan berhasil disalin.');
+      }).catch(function () {
+        fallbackCopy();
+      });
+    } else {
+      fallbackCopy();
+    }
+  }
+
+  function downloadSummary() {
+    var text = buildSummaryText();
+    var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'kalibrasicare-ringkasan-' + Date.now() + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    showToast('Ringkasan diunduh sebagai .txt.');
+  }
+
+  function restartFlow() {
+    var ok = window.confirm('Ulangi dari awal? Semua jawaban dan isian Anda akan dihapus.');
+    if (!ok) return;
+    clearState();
+    renderAssistant();
+    showSection('assistant');
+  }
+
+  // --- Panel Pengiriman (Tahap 7: UI & persetujuan; backend dihubungkan pada Tahap 9) ---
+
+  function syncSubmissionForm() {
+    if (els.consentResearch) els.consentResearch.checked = !!state.consentResearch;
+    if (els.consentContact) els.consentContact.checked = !!state.consentContact;
+    if (els.facilityNameInput) els.facilityNameInput.value = state.facilityName || '';
+    if (els.whatsappInput) {
+      els.whatsappInput.value = state.whatsapp || '';
+      els.whatsappInput.disabled = !state.consentContact;
+    }
+    updateSubmitButton();
+  }
+
+  function updateSubmitButton() {
+    if (!els.btnSubmit) return;
+    var enabled = !!state.consentResearch;
+    els.btnSubmit.disabled = !enabled;
+    els.btnSubmit.textContent = 'Kirim Data Penelitian';
+    if (els.submissionNote) {
+      els.submissionNote.textContent =
+        'Integrasi backend Google Sheets belum dihubungkan pada tahap ini (akan diaktifkan pada Tahap 9).';
+    }
+  }
+
+  function handleSubmitClick() {
+    if (!state.consentResearch) return;
+
+    if (els.submissionStatus) {
+      els.submissionStatus.className = 'submission-status loading';
+      els.submissionStatus.textContent =
+        'Persetujuan diterima. Backend belum dihubungkan pada Tahap 7 — pengiriman nyata akan diaktifkan di Tahap 9.';
+    }
+
+    var payloadPreview = {
+      timestamp: new Date().toISOString(),
+      facility_type: state.facility || '',
+      instruments: state.instruments,
+      calibration_history: state.history || '',
+      barriers: state.barriers,
+      optional_note: state.note || '',
+      facility_name_optional: state.facilityName || '',
+      consent_research: !!state.consentResearch,
+      consent_contact: !!state.consentContact,
+      whatsapp: state.consentContact ? (state.whatsapp || '') : ''
+    };
+
+    console.info('[KalibrasiCare][Tahap 7] Pratinjau payload pengiriman:', payloadPreview);
+    showToast('Pratinjau payload dicetak di Console (Tahap 7).');
+  }
+
+  // --- Event Listeners ---
   document.querySelectorAll('[data-nav]').forEach(function (btn) {
     btn.addEventListener('click', function (e) {
       e.preventDefault();
@@ -317,11 +614,51 @@ document.addEventListener('DOMContentLoaded', function () {
 
   if (els.btnBack) els.btnBack.addEventListener('click', goBack);
   if (els.btnNext) els.btnNext.addEventListener('click', goNext);
+  if (els.btnCopySummary) els.btnCopySummary.addEventListener('click', copySummary);
+  if (els.btnDownloadSummary) els.btnDownloadSummary.addEventListener('click', downloadSummary);
+  if (els.btnRestart) els.btnRestart.addEventListener('click', restartFlow);
 
-  // Inisialisasi
+  if (els.consentResearch) {
+    els.consentResearch.addEventListener('change', function () {
+      state.consentResearch = this.checked;
+      saveState();
+      updateSubmitButton();
+    });
+  }
+
+  if (els.consentContact) {
+    els.consentContact.addEventListener('change', function () {
+      state.consentContact = this.checked;
+      if (!state.consentContact) {
+        state.whatsapp = '';
+        if (els.whatsappInput) els.whatsappInput.value = '';
+      }
+      if (els.whatsappInput) els.whatsappInput.disabled = !state.consentContact;
+      saveState();
+    });
+  }
+
+  if (els.facilityNameInput) {
+    els.facilityNameInput.addEventListener('input', function () {
+      state.facilityName = this.value;
+      saveState();
+    });
+  }
+
+  if (els.whatsappInput) {
+    els.whatsappInput.addEventListener('input', function () {
+      state.whatsapp = this.value;
+      saveState();
+    });
+  }
+
+  if (els.btnSubmit) els.btnSubmit.addEventListener('click', handleSubmitClick);
+
+  // --- Inisialisasi ---
   loadState();
   renderAssistant();
+  syncSubmissionForm();
   showSection('home');
 
-  console.log('[KalibrasiCare] app.js Tahap 5 dimuat. Assistant siap.');
+  console.log('[KalibrasiCare] app.js Tahap 7 dimuat. Result page siap.');
 });
