@@ -1161,3 +1161,51 @@ p { color: var(--text); }
   background: rgba(255,255,255,0.35);
   height: 24px;
 }
+
+/* ===== PERBAIKAN MIND MAP DI HP & TABLET KECIL ===== */
+@media (max-width: 959px) {
+  .assistant-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Peta tampil di atas pertanyaan dan menempel saat di-scroll */
+  .mindmap-panel {
+    order: -1;
+    position: sticky;
+    top: 64px;
+    z-index: 30;
+    padding: 14px 16px;
+    margin-bottom: 4px;
+    box-shadow: 0 6px 18px rgba(30, 58, 63, 0.12);
+  }
+
+  .mindmap-header {
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+  }
+
+  .mindmap-wrapper {
+    max-height: 210px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-right: 4px;
+  }
+
+  .mm-mobile {
+    gap: 8px;
+  }
+
+  .mm-mobile-root {
+    padding: 9px 12px;
+  }
+
+  .mm-mobile-branch-summary {
+    padding: 8px 10px;
+  }
+
+  .mm-mobile-children {
+    padding: 8px 10px 10px 10px;
+  }
+}

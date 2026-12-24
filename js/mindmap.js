@@ -1,4 +1,4 @@
-// KalibrasiCare — mindmap.js
+﻿// KalibrasiCare â€” mindmap.js
 // Tahap 10.1: 5 cabang diperbarui sesuai 6 tahap asisten.
 // Menggunakan SVG bercabang di desktop dan <details> vertikal di mobile.
 
@@ -9,7 +9,7 @@ const MindMap = (function () {
   var resizeTimer = null;
 
   function isMobile() {
-    return window.matchMedia('(max-width: 767px)').matches;
+    return window.matchMedia('(max-width: 959px)').matches;
   }
 
   function findOption(list, id) {
