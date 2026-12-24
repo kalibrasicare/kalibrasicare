@@ -2,6 +2,7 @@
    KalibrasiCare — style.css
    Tahap 3: Design System (tokens, reset, tipografi, tombol, kartu, input)
    Tahap 4: Layout Landing Page & Navigasi Responsif
+   Tahap 5: Interactive Assistant (progress, choice cards, info box, panel)
    ========================================================================== */
 
 /* 1. Design Tokens ------------------------------------------------------- */
@@ -46,9 +47,7 @@
   padding: 0;
 }
 
-html {
-  scroll-behavior: smooth;
-}
+html { scroll-behavior: smooth; }
 
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -60,45 +59,14 @@ body {
   overflow-x: hidden;
 }
 
-img,
-svg {
-  max-width: 100%;
-  display: block;
-}
-
-button,
-input,
-select,
-textarea {
-  font-family: inherit;
-  font-size: inherit;
-}
+img, svg { max-width: 100%; display: block; }
+button, input, select, textarea { font-family: inherit; font-size: inherit; }
 
 /* 3. Tipografi ----------------------------------------------------------- */
-h1 {
-  font-size: 28px;
-  line-height: 1.2;
-  font-weight: 700;
-  color: var(--navy);
-}
-
-h2 {
-  font-size: 22px;
-  line-height: 1.25;
-  font-weight: 700;
-  color: var(--navy);
-}
-
-h3 {
-  font-size: 16px;
-  line-height: 1.35;
-  font-weight: 600;
-  color: var(--navy);
-}
-
-p {
-  color: var(--text);
-}
+h1 { font-size: 28px; line-height: 1.2; font-weight: 700; color: var(--navy); }
+h2 { font-size: 22px; line-height: 1.25; font-weight: 700; color: var(--navy); }
+h3 { font-size: 16px; line-height: 1.35; font-weight: 600; color: var(--navy); }
+p { color: var(--text); }
 
 @media (min-width: 720px) {
   h1 { font-size: 40px; }
@@ -107,9 +75,7 @@ p {
 }
 
 /* 4. Utility & Layout Primitives ---------------------------------------- */
-.hidden {
-  display: none !important;
-}
+.hidden { display: none !important; }
 
 .container {
   width: 100%;
@@ -120,15 +86,8 @@ p {
   padding-right: 16px;
 }
 
-.section {
-  padding: 40px 0;
-}
-
-@media (min-width: 720px) {
-  .section {
-    padding: 64px 0;
-  }
-}
+.section { padding: 40px 0; }
+@media (min-width: 720px) { .section { padding: 64px 0; } }
 
 /* 5. Badge & Text Helpers ------------------------------------------------ */
 .badge {
@@ -143,17 +102,8 @@ p {
   letter-spacing: 0.02em;
 }
 
-.lead {
-  font-size: 16px;
-  color: var(--muted);
-  margin-bottom: 24px;
-}
-
-@media (min-width: 720px) {
-  .lead {
-    font-size: 18px;
-  }
-}
+.lead { font-size: 16px; color: var(--muted); margin-bottom: 24px; }
+@media (min-width: 720px) { .lead { font-size: 18px; } }
 
 .disclaimer {
   font-size: 13px;
@@ -183,46 +133,15 @@ p {
   text-decoration: none;
 }
 
-.btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.btn-primary {
-  background: var(--navy);
-  color: #ffffff;
-}
-
-.btn-primary:hover:not(:disabled) {
-  background: #0e2f44;
-}
-
-.btn-primary:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
-.btn-secondary {
-  background: var(--teal);
-  color: #ffffff;
-}
-
-.btn-secondary:hover:not(:disabled) {
-  background: #1f7a72;
-}
-
-.btn-secondary:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
-.btn-ghost {
-  background: var(--surface);
-  color: var(--navy);
-  border-color: var(--border);
-}
-
-.btn-ghost:hover:not(:disabled) {
-  background: var(--bg);
-}
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary { background: var(--navy); color: #ffffff; }
+.btn-primary:hover:not(:disabled) { background: #0e2f44; }
+.btn-primary:active:not(:disabled) { transform: translateY(1px); }
+.btn-secondary { background: var(--teal); color: #ffffff; }
+.btn-secondary:hover:not(:disabled) { background: #1f7a72; }
+.btn-secondary:active:not(:disabled) { transform: translateY(1px); }
+.btn-ghost { background: var(--surface); color: var(--navy); border-color: var(--border); }
+.btn-ghost:hover:not(:disabled) { background: var(--bg); }
 
 /* 7. Kartu --------------------------------------------------------------- */
 .feature-card,
@@ -238,30 +157,15 @@ p {
 
 .feature-card h3,
 .knowledge-card h3,
-.about-card h3 {
-  margin-bottom: 8px;
-}
+.about-card h3 { margin-bottom: 8px; }
 
 .feature-card p,
 .knowledge-card p,
-.about-card p {
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.6;
-}
+.about-card p { color: var(--muted); font-size: 14px; line-height: 1.6; }
 
 /* 8. Form Inputs --------------------------------------------------------- */
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.field > span {
-  font-size: 13px;
-  color: var(--muted);
-  font-weight: 500;
-}
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field > span { font-size: 13px; color: var(--muted); font-weight: 500; }
 
 .field input[type="text"],
 .field input[type="tel"] {
@@ -275,16 +179,8 @@ p {
   transition: border-color 0.15s ease;
 }
 
-.field input:focus {
-  outline: none;
-  border-color: var(--teal);
-}
-
-.field input:disabled {
-  background: var(--bg);
-  opacity: 0.6;
-  cursor: not-allowed;
-}
+.field input:focus { outline: none; border-color: var(--teal); }
+.field input:disabled { background: var(--bg); opacity: 0.6; cursor: not-allowed; }
 
 /* 9. Header & Navigasi (Tahap 4) ----------------------------------------- */
 .site-header {
@@ -344,9 +240,7 @@ p {
   scrollbar-width: none;
 }
 
-.site-nav::-webkit-scrollbar {
-  display: none;
-}
+.site-nav::-webkit-scrollbar { display: none; }
 
 .nav-link {
   background: transparent;
@@ -363,47 +257,18 @@ p {
 }
 
 .nav-link:hover,
-.nav-link:focus-visible {
-  background: var(--bg);
-  color: var(--navy);
-}
-
-.nav-link.active {
-  background: var(--bg);
-  color: var(--navy);
-  font-weight: 600;
-}
+.nav-link:focus-visible { background: var(--bg); color: var(--navy); }
+.nav-link.active { background: var(--bg); color: var(--navy); font-weight: 600; }
 
 @media (min-width: 720px) {
-  .header-inner {
-    flex-wrap: nowrap;
-    height: 60px;
-    padding-top: 0;
-    padding-bottom: 0;
-  }
-
-  .site-nav {
-    width: auto;
-    overflow-x: visible;
-  }
+  .header-inner { flex-wrap: nowrap; height: 60px; padding-top: 0; padding-bottom: 0; }
+  .site-nav { width: auto; overflow-x: visible; }
 }
 
 /* 10. Hero & Feature Grid (Tahap 4) -------------------------------------- */
-.hero {
-  max-width: 720px;
-  margin-bottom: 40px;
-}
-
-.hero h1 {
-  margin-bottom: 16px;
-}
-
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 20px;
-}
+.hero { max-width: 720px; margin-bottom: 40px; }
+.hero h1 { margin-bottom: 16px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
 
 .feature-grid {
   display: grid;
@@ -413,9 +278,7 @@ p {
 }
 
 @media (min-width: 720px) {
-  .feature-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
+  .feature-grid { grid-template-columns: repeat(3, 1fr); }
 }
 
 /* 11. Footer (Tahap 4) --------------------------------------------------- */
@@ -427,28 +290,207 @@ p {
   margin-top: 40px;
 }
 
-.site-footer p {
-  color: #ffffff;
-  font-size: 14px;
-  margin-bottom: 4px;
+.site-footer p { color: #ffffff; font-size: 14px; margin-bottom: 4px; }
+.site-footer .footer-small { font-size: 12px; color: rgba(255, 255, 255, 0.72); margin-bottom: 0; }
+
+/* 12. Interactive Assistant (Tahap 5) ------------------------------------ */
+.assistant-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
 }
 
-.site-footer .footer-small {
+@media (min-width: 960px) {
+  .assistant-layout { grid-template-columns: 1fr 1fr; align-items: start; }
+}
+
+.assistant-panel {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 20px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+@media (min-width: 720px) { .assistant-panel { padding: 28px; } }
+
+.progress { margin-bottom: 24px; }
+
+.progress-bar {
+  height: 6px;
+  background: var(--border);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--teal);
+  border-radius: var(--radius-pill);
+  transition: width 0.3s ease;
+  width: 0%;
+}
+
+.progress-label { font-size: 13px; color: var(--muted); font-weight: 500; }
+
+.question-area h2 { font-size: 20px; color: var(--navy); margin-bottom: 8px; }
+@media (min-width: 720px) { .question-area h2 { font-size: 24px; } }
+
+.question-hint { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+
+.choice-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+@media (min-width: 600px) {
+  .choice-list.two-col { grid-template-columns: 1fr 1fr; }
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: left;
+  font-size: 15px;
+  color: var(--text);
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+  min-height: 52px;
+  font-weight: 500;
+  width: 100%;
+}
+
+.choice:hover { border-color: var(--teal); background: #F0FBFA; }
+.choice:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.choice.selected { border-color: var(--teal); background: #E8F7F5; color: var(--navy); }
+
+.choice-check {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: #ffffff;
+  color: transparent;
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.72);
-  margin-bottom: 0;
+  transition: all 0.15s ease;
+  font-weight: 700;
 }
 
-/* 12. Aksesibilitas ------------------------------------------------------ */
-:focus-visible {
-  outline: 2px solid var(--teal);
-  outline-offset: 2px;
+.choice.multi .choice-check { border-radius: 5px; }
+.choice.selected .choice-check {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #ffffff;
 }
+
+.choice-label { flex: 1; }
+
+.choice-group-title {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  font-weight: 600;
+  margin: 16px 0 8px;
+}
+
+.choice-group-title:first-child { margin-top: 0; }
+
+.info-box {
+  background: #F0FBFA;
+  border-left: 3px solid var(--teal);
+  padding: 12px 16px;
+  border-radius: 4px;
+  font-size: 14px;
+  color: var(--text);
+  margin-top: 12px;
+  animation: fadeIn 0.25s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.assistant-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+/* 13. Panel Mind Map (Tahap 5) ------------------------------------------- */
+.mindmap-panel {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 20px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+@media (min-width: 960px) {
+  .mindmap-panel {
+    position: sticky;
+    top: 80px;
+    max-height: calc(100vh - 100px);
+    overflow-y: auto;
+  }
+}
+
+.mindmap-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mindmap-header h3 { color: var(--navy); font-size: 16px; }
+.mindmap-hint { font-size: 12px; color: var(--muted); }
+
+.mindmap-wrapper { position: relative; min-height: 200px; }
+
+.mindmap-empty {
+  padding: 32px 20px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+  background: #FAFCFE;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+  line-height: 1.6;
+}
+
+/* 14. Result placeholder (sementara sampai Tahap 7) --------------------- */
+.result-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 24px; }
+.result-card.full { grid-column: 1 / -1; }
+.result-card h3 {
+  color: var(--navy);
+  font-size: 12px;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 700;
+}
+
+/* 15. Aksesibilitas ------------------------------------------------------ */
+:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
