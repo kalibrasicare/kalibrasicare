@@ -1,8 +1,8 @@
-// KalibrasiCare — submission.js
+// KalibrasiCare Ã¢â‚¬â€ submission.js
 // Tahap 9: pengiriman data ke Google Apps Script Web App (/exec).
 
 const Submission = (function () {
-  var ENDPOINT_URL = 'https://script.google.com/macros/s/AKfycbxZLGHSE_gFJwK_ZmCvysUWy4zkKIe9Ir42DdUBx2zvLoHAbNJAA1yh-mblrB0QU_-d/exec';
+  var ENDPOINT_URL = 'https://script.google.com/macros/s/AKfycbxZLGHSE_gFJwK_ZmCvysUWy4zkKIe9Ir42DdUBx2zvLoHAbNJAA1yh-mbIrB0QU_-d/exec';
   var CONSENT_VERSION = 'v1.0-2024';
   var TIMEOUT_MS = 15000;
 
