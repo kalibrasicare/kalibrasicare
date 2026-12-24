@@ -1,4 +1,4 @@
-// KalibrasiCare — app.js
+// KalibrasiCare â€” app.js
 // Tahap 10.1: 6 tahap pertanyaan kondisional, feedback kontekstual setiap klik,
 // hasil terstruktur, dan tetap mempertahankan ID, navigasi, salin/unduh, serta submission.
 
@@ -163,7 +163,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (els.progressFill) els.progressFill.style.width = pct + '%';
     if (els.progressLabel) {
       var stage = activeSteps[idx] ? activeSteps[idx].stage : '';
-      els.progressLabel.textContent = 'Langkah ' + current + ' dari ' + total + (stage ? ' • ' + stage : '');
+      els.progressLabel.textContent = 'Langkah ' + current + ' dari ' + total + (stage ? ' â€¢ ' + stage : '');
     }
   }
 
@@ -524,7 +524,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function buildSummaryText() {
     var lines = [];
-    lines.push('KALIBRASICARE — RINGKASAN KEBUTUHAN AWAL KALIBRASI');
+    lines.push('KALIBRASICARE â€” RINGKASAN KEBUTUHAN AWAL KALIBRASI');
     lines.push('==================================================');
     lines.push('');
 
@@ -658,10 +658,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (state.submitted) {
       els.submissionStatus.className = 'submission-status success';
-      els.submissionStatus.textContent =
-        'Data sudah terkirim' +
-        (state.responseId ? ' (ID: ' + state.responseId + ')' : '') +
-        '. Terima kasih.';
+      els.submissionStatus.innerHTML =
+        '<strong>Terima kasih.</strong> Jawaban Anda telah tersimpan' +
+        (state.responseId ? ' (ID: ' + escapeHtml(state.responseId) + ')' : '') +
+        '.<div class="status-sub">KalibrasiCare adalah inisiatif independen FEB Universitas Andalas — bukan layanan resmi IDSurvey atau SUCOFINDO.</div>';
       els.btnSubmit.disabled = true;
       els.btnSubmit.textContent = 'Sudah Terkirim';
     } else if (state.submitStatus === 'loading') {
@@ -709,13 +709,11 @@ document.addEventListener('DOMContentLoaded', function () {
       saveState();
       updateSubmissionUI();
       if (result.demo) {
-        els.submissionStatus.textContent =
-          'Mode demo: data diterima secara lokal (ID: ' + state.responseId + ').';
-      } else {
-        els.submissionStatus.textContent =
-          'Data berhasil dikirim dan dikonfirmasi server (ID: ' + state.responseId + ').';
+        els.submissionStatus.innerHTML =
+          '<strong>Terima kasih.</strong> Mode demo: data diterima secara lokal (ID: ' + escapeHtml(state.responseId) + ').' +
+          '<div class="status-sub">KalibrasiCare bukan layanan resmi IDSurvey atau SUCOFINDO.</div>';
       }
-      showToast('Data penelitian terkirim.');
+      showToast('Terima kasih. Data penelitian terkirim.');
     } else {
       state.submitStatus = 'error';
       els.submissionStatus.className = 'submission-status error';

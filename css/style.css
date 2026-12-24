@@ -1209,3 +1209,16 @@ p { color: var(--text); }
     padding: 8px 10px 10px 10px;
   }
 }
+
+/* ===== Ucapan terima kasih setelah submit ===== */
+.submission-status.success .status-sub {
+  margin-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--success);
+  opacity: 0.92;
+}
+.disclaimer strong {
+  color: var(--primary);
+  font-weight: 600;
+}
