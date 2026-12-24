@@ -1,7 +1,7 @@
 /* ==========================================================================
-   KalibrasiCare — Design System
-   Tahap 3: tokens, reset, tipografi, tombol, badge, kartu, input.
-   Layout halaman (header, hero, grid halaman) ditambahkan pada tahap berikut.
+   KalibrasiCare — style.css
+   Tahap 3: Design System (tokens, reset, tipografi, tombol, kartu, input)
+   Tahap 4: Layout Landing Page & Navigasi Responsif
    ========================================================================== */
 
 /* 1. Design Tokens ------------------------------------------------------- */
@@ -57,6 +57,7 @@ body {
   color: var(--text);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
 img,
@@ -285,7 +286,160 @@ p {
   cursor: not-allowed;
 }
 
-/* 9. Aksesibilitas ------------------------------------------------------- */
+/* 9. Header & Navigasi (Tahap 4) ----------------------------------------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+
+.header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--navy);
+  font-weight: 700;
+  font-size: 16px;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: var(--navy);
+  color: #ffffff;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.site-nav {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+  overflow-x: auto;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.site-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.nav-link {
+  background: transparent;
+  border: none;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  min-height: 38px;
+}
+
+.nav-link:hover,
+.nav-link:focus-visible {
+  background: var(--bg);
+  color: var(--navy);
+}
+
+.nav-link.active {
+  background: var(--bg);
+  color: var(--navy);
+  font-weight: 600;
+}
+
+@media (min-width: 720px) {
+  .header-inner {
+    flex-wrap: nowrap;
+    height: 60px;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .site-nav {
+    width: auto;
+    overflow-x: visible;
+  }
+}
+
+/* 10. Hero & Feature Grid (Tahap 4) -------------------------------------- */
+.hero {
+  max-width: 720px;
+  margin-bottom: 40px;
+}
+
+.hero h1 {
+  margin-bottom: 16px;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-top: 32px;
+}
+
+@media (min-width: 720px) {
+  .feature-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* 11. Footer (Tahap 4) --------------------------------------------------- */
+.site-footer {
+  background: var(--navy);
+  color: #ffffff;
+  padding: 24px 0;
+  text-align: center;
+  margin-top: 40px;
+}
+
+.site-footer p {
+  color: #ffffff;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.site-footer .footer-small {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.72);
+  margin-bottom: 0;
+}
+
+/* 12. Aksesibilitas ------------------------------------------------------ */
 :focus-visible {
   outline: 2px solid var(--teal);
   outline-offset: 2px;
