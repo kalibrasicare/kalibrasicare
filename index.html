@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KalibrasiCare — Smart Calibration Assistant</title>
-  <meta name="description" content="Asisten interaktif untuk memahami kebutuhan awal kalibrasi alat kesehatan.">
+  <title>KalibrasiCare — Panduan Awal Kalibrasi Instrumen Medis</title>
+  <meta name="description" content="Kenali kebutuhan kalibrasi alat kesehatan di fasilitas Anda melalui pemetaan sederhana dan ringkasan awal yang terarah.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -28,28 +31,28 @@
     <section id="home" class="section">
       <div class="container">
         <div class="hero">
-          <span class="badge">Proyek Mahasiswa Universitas Andalas</span>
-          <h1>Pahami kebutuhan awal kalibrasi alat kesehatan Anda.</h1>
-          <p class="lead">KalibrasiCare membantu Anda mengenali instrumen, riwayat, dan langkah persiapan melalui pilihan sederhana. Tidak perlu akun, tidak perlu mengetik panjang.</p>
+          <span class="badge">Panduan Awal Kalibrasi Instrumen Medis</span>
+          <h1>Kenali kebutuhan kalibrasi alat kesehatan di fasilitas Anda.</h1>
+          <p class="lead">Pengelolaan instrumen yang lebih terarah, dimulai dari pemetaan sederhana sebelum menghubungi penyedia layanan kalibrasi.</p>
           <div class="hero-actions">
-            <button class="btn btn-primary" data-nav="assistant">Mulai Sekarang</button>
-            <button class="btn btn-ghost" data-nav="knowledge">Pelajari Konsep</button>
+            <button class="btn btn-primary" data-nav="assistant">Mulai Identifikasi Kebutuhan</button>
+            <button class="btn btn-ghost" data-nav="knowledge">Pelajari Dasar Kalibrasi</button>
           </div>
-          <p class="disclaimer">KalibrasiCare bukan layanan resmi SUCOFINDO, IDSurvey, BPJPH, atau institusi lain. Ini adalah proyek edukasi dan penelitian mahasiswa.</p>
+          <p class="disclaimer">Alat bantu pemetaan awal untuk membantu Anda menyiapkan informasi sebelum berkonsultasi. Bukan penentu kewajiban atau ruang lingkup layanan resmi.</p>
         </div>
 
         <div class="feature-grid">
           <div class="feature-card">
-            <h3>Minim mengetik</h3>
-            <p>Selesaikan pemeriksaan melalui pilihan klik dalam 1–3 menit.</p>
+            <h3>Pemetaan cepat</h3>
+            <p>Pilih kondisi fasilitas dan instrumen melalui klik sederhana dalam 1–3 menit, tanpa mengisi formulir panjang.</p>
           </div>
           <div class="feature-card">
-            <h3>Mind map interaktif</h3>
-            <p>Setiap pilihan memperbarui peta kebutuhan Anda secara langsung.</p>
+            <h3>Peta kebutuhan interaktif</h3>
+            <p>Setiap pilihan memperbarui ringkasan kebutuhan Anda secara langsung agar mudah dibaca dan dijadikan bahan diskusi.</p>
           </div>
           <div class="feature-card">
-            <h3>Ringkasan edukatif</h3>
-            <p>Dapatkan gambaran awal tentang langkah persiapan kalibrasi.</p>
+            <h3>Arahan awal yang jelas</h3>
+            <p>Dapatkan gambaran langkah persiapan, daftar informasi yang perlu disiapkan, dan saran tindak lanjut.</p>
           </div>
         </div>
       </div>
@@ -64,7 +67,7 @@
               <div class="progress-bar">
                 <div class="progress-fill" id="progressFill"></div>
               </div>
-              <span class="progress-label" id="progressLabel">Langkah 1 dari 5</span>
+              <span class="progress-label" id="progressLabel">Langkah 1</span>
             </div>
 
             <div class="question-area" id="questionArea"></div>
@@ -81,7 +84,7 @@
               <span class="mindmap-hint">Peta tumbuh seiring pilihan</span>
             </div>
             <div class="mindmap-wrapper" id="mindmapWrapper">
-              <div class="mindmap-empty">Belum ada pilihan. Peta akan muncul di sini.</div>
+              <div class="mindmap-empty">Belum ada pilihan. Peta kebutuhan Anda akan muncul di sini.</div>
             </div>
           </div>
         </div>
@@ -93,8 +96,8 @@
       <div class="container">
         <div class="result-header">
           <span class="badge">Ringkasan Anda</span>
-          <h2>Hasil Awal</h2>
-          <p class="lead">Ringkasan berikut disusun berdasarkan pilihan Anda dan bersifat edukatif.</p>
+          <h2>Ringkasan Kebutuhan</h2>
+          <p class="lead">Ringkasan berikut disusun berdasarkan pilihan Anda sebagai bahan persiapan awal sebelum berkonsultasi.</p>
         </div>
 
         <div class="result-grid" id="resultGrid"></div>
@@ -106,17 +109,17 @@
         </div>
 
         <div class="submission-panel" id="submissionPanel">
-          <h3>Bantu Penelitian Kami (Opsional)</h3>
-          <p>Anda dapat mengirimkan jawaban Anda untuk keperluan penelitian mahasiswa. Data tidak berisi informasi pasien. Pengiriman bersifat opsional dan tidak wajib untuk menggunakan website ini.</p>
+          <h3>Kontribusi Data Riset Pasar (Opsional)</h3>
+          <p>Anda dapat menyumbangkan jawaban secara sukarela untuk membantu memahami kebutuhan kalibrasi di fasilitas kesehatan. Data tidak memuat informasi pasien.</p>
 
           <div class="consent-list">
             <label class="consent-item">
               <input type="checkbox" id="consentResearch">
-              <span>Saya setuju jawaban ini digunakan untuk penelitian edukasi. Data disimpan maksimal 12 bulan.</span>
+              <span>Saya setuju jawaban ini disimpan untuk keperluan riset pasar edukasi (maksimal 12 bulan).</span>
             </label>
             <label class="consent-item">
               <input type="checkbox" id="consentContact">
-              <span>Saya bersedia dihubungi melalui WhatsApp untuk informasi lebih lanjut (opsional).</span>
+              <span>Saya bersedia dihubungi melalui WhatsApp untuk informasi lanjutan (opsional).</span>
             </label>
           </div>
 
@@ -133,11 +136,11 @@
 
           <div class="submission-status" id="submissionStatus"></div>
 
-          <button class="btn btn-primary" id="btnSubmit" disabled>Kirim Data Penelitian</button>
+          <button class="btn btn-primary" id="btnSubmit" disabled>Kirim ke Basis Data Riset</button>
           <p class="submission-note" id="submissionNote"></p>
         </div>
 
-        <p class="disclaimer">Kesesuaian instrumen harus dikonfirmasi berdasarkan spesifikasi alat, parameter pengukuran, metode, dan ruang lingkup laboratorium yang relevan. KalibrasiCare tidak menentukan tarif, interval, atau kepatuhan regulasi.</p>
+        <p class="disclaimer">Kesesuaian instrumen perlu dikonfirmasi berdasarkan spesifikasi alat, parameter pengukuran, metode, dan ruang lingkup laboratorium yang relevan.</p>
       </div>
     </section>
 
@@ -147,7 +150,7 @@
         <div class="section-header">
           <span class="badge">Pusat Pengetahuan</span>
           <h2>Memahami Kalibrasi Alat Kesehatan</h2>
-          <p class="lead">Penjelasan sederhana agar Anda lebih siap sebelum berkonsultasi.</p>
+          <p class="lead">Penjelasan ringkas agar Anda lebih siap sebelum berkonsultasi dengan penyedia layanan.</p>
         </div>
 
         <div class="knowledge-grid">
@@ -219,31 +222,31 @@
 
         <div class="about-grid">
           <article class="about-card">
-            <h3>Identitas Proyek</h3>
-            <p>KalibrasiCare adalah proyek edukasi dan penelitian mahasiswa Universitas Andalas. Produk ini bukan layanan resmi SUCOFINDO, IDSurvey, BPJPH, atau institusi lain.</p>
+            <h3>Tentang Proyek</h3>
+            <p>KalibrasiCare adalah alat bantu pemetaan awal yang dikembangkan sebagai proyek independen mahasiswa Universitas Andalas untuk edukasi dan pemahaman kebutuhan pasar di fasilitas kesehatan.</p>
           </article>
           <article class="about-card">
             <h3>Tujuan Pengumpulan Data</h3>
-            <p>Data yang dikirim secara sukarela digunakan untuk memahami kebutuhan awal kalibrasi di fasilitas kesehatan dan untuk keperluan penelitian edukasi. Data tidak berisi informasi pasien.</p>
+            <p>Jawaban yang dikirim secara sukarela membantu memahami kebutuhan awal kalibrasi fasilitas kesehatan. Data tidak memuat data pasien, diagnosis, atau hasil pemeriksaan.</p>
           </article>
           <article class="about-card">
-            <h3>Privasi</h3>
-            <p>Kami tidak mengumpulkan data pasien, diagnosis, atau hasil pemeriksaan pasien. Kontak WhatsApp bersifat opsional dan dipisahkan dari persetujuan penelitian. Data disimpan maksimal 12 bulan.</p>
+            <h3>Privasi & Penyimpanan</h3>
+            <p>Kontak WhatsApp bersifat opsional dan persetujuannya terpisah dari penelitian. Data disimpan maksimal 12 bulan dan tidak dibagikan otomatis kepada pihak lain tanpa dasar yang sesuai.</p>
           </article>
           <article class="about-card">
-            <h3>Kontak Pengelola</h3>
-            <p>Untuk pertanyaan tentang proyek ini, hubungi pengelola melalui kanal resmi proyek mahasiswa Universitas Andalas.</p>
+            <h3>Batasan Layanan</h3>
+            <p>KalibrasiCare bukan layanan resmi SUCOFINDO, IDSurvey, BPJPH, atau institusi lain. Kesesuaian instrumen perlu dikonfirmasi berdasarkan spesifikasi alat, parameter, metode, dan ruang lingkup laboratorium.</p>
           </article>
         </div>
 
-        <p class="disclaimer">KalibrasiCare tidak mengarang tarif, interval kalibrasi, atau ruang lingkup layanan institusi mana pun. Semua rekomendasi bersifat edukatif.</p>
+        <p class="disclaimer">Semua rekomendasi bersifat edukatif dan tidak menetapkan tarif, interval universal, atau jaminan kepatuhan regulasi.</p>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="container">
-      <p>KalibrasiCare — Proyek edukasi mahasiswa Universitas Andalas.</p>
+      <p>KalibrasiCare — Proyek independen mahasiswa Universitas Andalas.</p>
       <p class="footer-small">Bukan layanan resmi SUCOFINDO, IDSurvey, BPJPH, atau institusi lain.</p>
     </div>
   </footer>
