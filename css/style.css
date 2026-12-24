@@ -1013,3 +1013,48 @@ p { color: var(--text); }
     scroll-behavior: auto !important;
   }
 }
+/* ===== Perbaikan Logo UNAND & FEB UNAND ===== */
+/* Hilangkan kotak latar putih PNG dengan blend multiply di area terang */
+.hero-trust .inst-logo,
+.about-institutional .inst-logo {
+  mix-blend-mode: multiply;
+  filter: grayscale(1) contrast(1.05);
+  opacity: 0.9;
+  height: 30px;
+  width: auto;
+}
+
+/* Logo FEB berbentuk horizontal: beri tinggi lebih pas agar teks terbaca */
+.hero-trust .inst-logo:nth-of-type(2) {
+  height: 24px;
+  max-width: 190px;
+}
+
+/* Kartu Tentang: ukuran sedikit lebih besar */
+.about-institutional .inst-logo {
+  height: 42px;
+}
+.about-institutional .inst-logo:nth-of-type(2) {
+  height: 32px;
+  max-width: 240px;
+}
+
+/* Footer: jangan invert penuh; beri alas putih kecil agar logo jelas */
+.footer-lockup .inst-logo {
+  filter: none;
+  mix-blend-mode: normal;
+  background: #FFFFFF;
+  padding: 4px 8px;
+  border-radius: 6px;
+  height: 28px;
+  width: auto;
+  opacity: 0.96;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+}
+.footer-lockup .inst-logo:nth-of-type(2) {
+  height: 24px;
+  max-width: 180px;
+}
+.footer-lockup .inst-divider {
+  background: rgba(255,255,255,0.35);
+}
