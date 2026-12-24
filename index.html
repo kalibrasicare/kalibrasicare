@@ -4,12 +4,253 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>KalibrasiCare — Smart Calibration Assistant</title>
+  <meta name="description" content="Asisten interaktif untuk memahami kebutuhan awal kalibrasi alat kesehatan.">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <h1>KalibrasiCare</h1>
-  <p>Kerangka awal proyek. Halaman lengkap akan dibangun pada tahap berikutnya.</p>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#" class="brand" data-nav="home">
+        <span class="brand-mark">K</span>
+        <span class="brand-text">KalibrasiCare</span>
+      </a>
+      <nav class="site-nav" aria-label="Navigasi utama">
+        <button class="nav-link" data-nav="home">Beranda</button>
+        <button class="nav-link" data-nav="assistant">Asisten</button>
+        <button class="nav-link" data-nav="knowledge">Pengetahuan</button>
+        <button class="nav-link" data-nav="about">Tentang</button>
+      </nav>
+    </div>
+  </header>
 
+  <main>
+    <!-- HOME -->
+    <section id="home" class="section">
+      <div class="container">
+        <div class="hero">
+          <span class="badge">Proyek Mahasiswa Universitas Andalas</span>
+          <h1>Pahami kebutuhan awal kalibrasi alat kesehatan Anda.</h1>
+          <p class="lead">KalibrasiCare membantu Anda mengenali instrumen, riwayat, dan langkah persiapan melalui pilihan sederhana. Tidak perlu akun, tidak perlu mengetik panjang.</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" data-nav="assistant">Mulai Sekarang</button>
+            <button class="btn btn-ghost" data-nav="knowledge">Pelajari Konsep</button>
+          </div>
+          <p class="disclaimer">KalibrasiCare bukan layanan resmi SUCOFINDO, IDSurvey, BPJPH, atau institusi lain. Ini adalah proyek edukasi dan penelitian mahasiswa.</p>
+        </div>
+
+        <div class="feature-grid">
+          <div class="feature-card">
+            <h3>Minim mengetik</h3>
+            <p>Selesaikan pemeriksaan melalui pilihan klik dalam 1–3 menit.</p>
+          </div>
+          <div class="feature-card">
+            <h3>Mind map interaktif</h3>
+            <p>Setiap pilihan memperbarui peta kebutuhan Anda secara langsung.</p>
+          </div>
+          <div class="feature-card">
+            <h3>Ringkasan edukatif</h3>
+            <p>Dapatkan gambaran awal tentang langkah persiapan kalibrasi.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ASSISTANT -->
+    <section id="assistant" class="section hidden">
+      <div class="container">
+        <div class="assistant-layout">
+          <div class="assistant-panel">
+            <div class="progress">
+              <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+              </div>
+              <span class="progress-label" id="progressLabel">Langkah 1 dari 5</span>
+            </div>
+
+            <div class="question-area" id="questionArea"></div>
+
+            <div class="assistant-actions">
+              <button class="btn btn-ghost" id="btnBack">Kembali</button>
+              <button class="btn btn-primary" id="btnNext" disabled>Lanjut</button>
+            </div>
+          </div>
+
+          <div class="mindmap-panel">
+            <div class="mindmap-header">
+              <h3>Peta Kebutuhan Anda</h3>
+              <span class="mindmap-hint">Peta tumbuh seiring pilihan</span>
+            </div>
+            <div class="mindmap-wrapper" id="mindmapWrapper">
+              <div class="mindmap-empty">Belum ada pilihan. Peta akan muncul di sini.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULT -->
+    <section id="result" class="section hidden">
+      <div class="container">
+        <div class="result-header">
+          <span class="badge">Ringkasan Anda</span>
+          <h2>Hasil Awal</h2>
+          <p class="lead">Ringkasan berikut disusun berdasarkan pilihan Anda dan bersifat edukatif.</p>
+        </div>
+
+        <div class="result-grid" id="resultGrid"></div>
+
+        <div class="result-actions">
+          <button class="btn btn-primary" id="btnCopySummary">Salin Ringkasan</button>
+          <button class="btn btn-secondary" id="btnDownloadSummary">Unduh Ringkasan (.txt)</button>
+          <button class="btn btn-ghost" id="btnRestart">Ulangi dari Awal</button>
+        </div>
+
+        <div class="submission-panel" id="submissionPanel">
+          <h3>Bantu Penelitian Kami (Opsional)</h3>
+          <p>Anda dapat mengirimkan jawaban Anda untuk keperluan penelitian mahasiswa. Data tidak berisi informasi pasien. Pengiriman bersifat opsional dan tidak wajib untuk menggunakan website ini.</p>
+
+          <div class="consent-list">
+            <label class="consent-item">
+              <input type="checkbox" id="consentResearch">
+              <span>Saya setuju jawaban ini digunakan untuk penelitian edukasi. Data disimpan maksimal 12 bulan.</span>
+            </label>
+            <label class="consent-item">
+              <input type="checkbox" id="consentContact">
+              <span>Saya bersedia dihubungi melalui WhatsApp untuk informasi lebih lanjut (opsional).</span>
+            </label>
+          </div>
+
+          <div class="optional-fields">
+            <label class="field">
+              <span>Nama fasilitas (opsional)</span>
+              <input type="text" id="facilityNameInput" maxlength="100" placeholder="Contoh: Klinik Sehat Bersama">
+            </label>
+            <label class="field">
+              <span>Nomor WhatsApp (opsional)</span>
+              <input type="tel" id="whatsappInput" maxlength="20" placeholder="Contoh: 08xxxxxxxxxx" disabled>
+            </label>
+          </div>
+
+          <div class="submission-status" id="submissionStatus"></div>
+
+          <button class="btn btn-primary" id="btnSubmit" disabled>Kirim Data Penelitian</button>
+          <p class="submission-note" id="submissionNote"></p>
+        </div>
+
+        <p class="disclaimer">Kesesuaian instrumen harus dikonfirmasi berdasarkan spesifikasi alat, parameter pengukuran, metode, dan ruang lingkup laboratorium yang relevan. KalibrasiCare tidak menentukan tarif, interval, atau kepatuhan regulasi.</p>
+      </div>
+    </section>
+
+    <!-- KNOWLEDGE -->
+    <section id="knowledge" class="section hidden">
+      <div class="container">
+        <div class="section-header">
+          <span class="badge">Pusat Pengetahuan</span>
+          <h2>Memahami Kalibrasi Alat Kesehatan</h2>
+          <p class="lead">Penjelasan sederhana agar Anda lebih siap sebelum berkonsultasi.</p>
+        </div>
+
+        <div class="knowledge-grid">
+          <article class="knowledge-card">
+            <h3>Apa itu kalibrasi?</h3>
+            <p>Kalibrasi adalah proses membandingkan hasil pengukuran alat dengan standar yang tertelusur untuk mengetahui penyimpangan alat. Proses ini membantu memastikan alat bekerja sesuai spesifikasi yang ditetapkan.</p>
+          </article>
+          <article class="knowledge-card">
+            <h3>Kalibrasi vs pengujian fungsi</h3>
+            <p>Pengujian fungsi memeriksa apakah alat bekerja sesuai fungsi dasarnya. Kalibrasi memeriksa kesesuaian nilai ukur terhadap standar. Keduanya saling melengkapi, bukan pengganti satu sama lain.</p>
+          </article>
+          <article class="knowledge-card">
+            <h3>Kalibrasi vs pemeliharaan</h3>
+            <p>Pemeliharaan adalah perawatan rutin agar alat tetap berfungsi. Kalibrasi adalah verifikasi nilai ukur. Pemeliharaan yang baik mendukung hasil kalibrasi yang konsisten.</p>
+          </article>
+          <article class="knowledge-card">
+            <h3>Mengapa penting?</h3>
+            <p>Hasil pengukuran yang tidak akurat dapat memengaruhi keputusan klinis. Kalibrasi membantu memastikan alat memberikan informasi yang dapat dipercaya.</p>
+          </article>
+        </div>
+
+        <div class="knowledge-section">
+          <h3>Instrumen Umum</h3>
+          <p>Berikut contoh instrumen yang sering ditemui di fasilitas kesehatan. Daftar ini bukan daftar wajib dan bukan penentuan ruang lingkup layanan.</p>
+          <div class="instrument-grid">
+            <div class="instrument-item"><strong>Tensimeter</strong><span>Pengukuran tekanan darah</span></div>
+            <div class="instrument-item"><strong>Termometer</strong><span>Pengukuran suhu tubuh</span></div>
+            <div class="instrument-item"><strong>Timbangan Medis</strong><span>Pengukuran berat badan</span></div>
+            <div class="instrument-item"><strong>ECG/EKG</strong><span>Perekaman aktivitas listrik jantung</span></div>
+            <div class="instrument-item"><strong>Patient Monitor</strong><span>Pemantauan tanda vital</span></div>
+            <div class="instrument-item"><strong>Inkubator</strong><span>Pengaturan suhu dan kelembapan bayi</span></div>
+            <div class="instrument-item"><strong>Ventilator</strong><span>Bantuan pernapasan</span></div>
+            <div class="instrument-item"><strong>Suction Pump</strong><span>Pengisapan cairan</span></div>
+            <div class="instrument-item"><strong>Blood Warmer</strong><span>Penghangat darah</span></div>
+            <div class="instrument-item"><strong>Defibrillator</strong><span>Kejut listrik jantung</span></div>
+            <div class="instrument-item"><strong>Instrumen Lab</strong><span>Pengukuran sampel laboratorium</span></div>
+          </div>
+        </div>
+
+        <div class="knowledge-section">
+          <h3>Pertanyaan Umum</h3>
+          <details class="faq">
+            <summary>Apakah semua alat kesehatan wajib dikalibrasi?</summary>
+            <p>Ketentuan kewajiban kalibrasi bergantung pada jenis alat, regulasi yang berlaku, dan kebijakan fasilitas. KalibrasiCare tidak menentukan kewajiban hukum. Konsultasikan dengan penyedia yang kompeten atau unit internal yang relevan.</p>
+          </details>
+          <details class="faq">
+            <summary>Berapa interval kalibrasi yang tepat?</summary>
+            <p>Interval kalibrasi berbeda tergantung jenis alat, frekuensi penggunaan, rekomendasi pabrikan, dan kebijakan fasilitas. KalibrasiCare tidak menetapkan interval universal.</p>
+          </details>
+          <details class="faq">
+            <summary>Apakah hasil kalibrasi menjamin alat memenuhi standar?</summary>
+            <p>Hasil kalibrasi menunjukkan penyimpangan alat pada kondisi pengukuran tertentu. Kesesuaian dengan standar tetap harus dikonfirmasi berdasarkan spesifikasi alat, parameter, metode, dan laboratorium yang relevan.</p>
+          </details>
+          <details class="faq">
+            <summary>Di mana saya bisa mendapatkan layanan kalibrasi?</summary>
+            <p>Layanan kalibrasi dapat disediakan oleh laboratorium terakreditasi atau unit internal fasilitas. KalibrasiCare tidak mengklaim ruang lingkup layanan institusi mana pun. Hubungi penyedia yang relevan untuk informasi lebih lanjut.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="section hidden">
+      <div class="container">
+        <div class="section-header">
+          <span class="badge">Tentang & Privasi</span>
+          <h2>Tentang KalibrasiCare</h2>
+        </div>
+
+        <div class="about-grid">
+          <article class="about-card">
+            <h3>Identitas Proyek</h3>
+            <p>KalibrasiCare adalah proyek edukasi dan penelitian mahasiswa Universitas Andalas. Produk ini bukan layanan resmi SUCOFINDO, IDSurvey, BPJPH, atau institusi lain.</p>
+          </article>
+          <article class="about-card">
+            <h3>Tujuan Pengumpulan Data</h3>
+            <p>Data yang dikirim secara sukarela digunakan untuk memahami kebutuhan awal kalibrasi di fasilitas kesehatan dan untuk keperluan penelitian edukasi. Data tidak berisi informasi pasien.</p>
+          </article>
+          <article class="about-card">
+            <h3>Privasi</h3>
+            <p>Kami tidak mengumpulkan data pasien, diagnosis, atau hasil pemeriksaan pasien. Kontak WhatsApp bersifat opsional dan dipisahkan dari persetujuan penelitian. Data disimpan maksimal 12 bulan.</p>
+          </article>
+          <article class="about-card">
+            <h3>Kontak Pengelola</h3>
+            <p>Untuk pertanyaan tentang proyek ini, hubungi pengelola melalui kanal resmi proyek mahasiswa Universitas Andalas.</p>
+          </article>
+        </div>
+
+        <p class="disclaimer">KalibrasiCare tidak mengarang tarif, interval kalibrasi, atau ruang lingkup layanan institusi mana pun. Semua rekomendasi bersifat edukatif.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>KalibrasiCare — Proyek edukasi mahasiswa Universitas Andalas.</p>
+      <p class="footer-small">Bukan layanan resmi SUCOFINDO, IDSurvey, BPJPH, atau institusi lain.</p>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/mindmap.js"></script>
+  <script src="js/submission.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

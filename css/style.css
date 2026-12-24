@@ -1,24 +1,302 @@
-/* KalibrasiCare — style.css
- * Tahap awal: styling minimal untuk menguji Live Server.
- * Design system lengkap dibangun pada Tahap 3.
- */
+/* ==========================================================================
+   KalibrasiCare — Design System
+   Tahap 3: tokens, reset, tipografi, tombol, badge, kartu, input.
+   Layout halaman (header, hero, grid halaman) ditambahkan pada tahap berikut.
+   ========================================================================== */
+
+/* 1. Design Tokens ------------------------------------------------------- */
+:root {
+  --navy: #123B56;
+  --teal: #269C91;
+  --bg: #F4F8FB;
+  --surface: #FFFFFF;
+  --text: #243746;
+  --muted: #718096;
+  --border: #E3EAF0;
+  --warn: #F59E0B;
+  --warn-bg: #FEF3C7;
+  --success: #10B981;
+  --success-bg: #D1FAE5;
+  --danger: #DC2626;
+  --danger-bg: #FEE2E2;
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-pill: 999px;
+
+  --shadow: 0 1px 2px rgba(18, 59, 86, 0.04),
+            0 4px 12px rgba(18, 59, 86, 0.04);
+  --shadow-soft: 0 1px 3px rgba(18, 59, 86, 0.05);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+}
+
+/* 2. Reset --------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
 
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background: #F4F8FB;
-  color: #243746;
-  margin: 0;
-  padding: 24px;
-  line-height: 1.5;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
 }
 
+img,
+svg {
+  max-width: 100%;
+  display: block;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+/* 3. Tipografi ----------------------------------------------------------- */
 h1 {
-  color: #123B56;
-  font-size: 24px;
-  margin: 0 0 8px;
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+h2 {
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+h3 {
+  font-size: 16px;
+  line-height: 1.35;
+  font-weight: 600;
+  color: var(--navy);
 }
 
 p {
-  color: #718096;
-  margin: 0;
+  color: var(--text);
+}
+
+@media (min-width: 720px) {
+  h1 { font-size: 40px; }
+  h2 { font-size: 32px; }
+  h3 { font-size: 18px; }
+}
+
+/* 4. Utility & Layout Primitives ---------------------------------------- */
+.hidden {
+  display: none !important;
+}
+
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.section {
+  padding: 40px 0;
+}
+
+@media (min-width: 720px) {
+  .section {
+    padding: 64px 0;
+  }
+}
+
+/* 5. Badge & Text Helpers ------------------------------------------------ */
+.badge {
+  display: inline-block;
+  background: var(--success-bg);
+  color: #047857;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  letter-spacing: 0.02em;
+}
+
+.lead {
+  font-size: 16px;
+  color: var(--muted);
+  margin-bottom: 24px;
+}
+
+@media (min-width: 720px) {
+  .lead {
+    font-size: 18px;
+  }
+}
+
+.disclaimer {
+  font-size: 13px;
+  color: var(--muted);
+  background: var(--surface);
+  padding: 12px 16px;
+  border-left: 3px solid var(--warn);
+  border-radius: 4px;
+  margin-top: 16px;
+}
+
+/* 6. Tombol -------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.1s ease, background-color 0.15s ease,
+              color 0.15s ease, border-color 0.15s ease;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--navy);
+  color: #ffffff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #0e2f44;
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-secondary {
+  background: var(--teal);
+  color: #ffffff;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #1f7a72;
+}
+
+.btn-secondary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-ghost {
+  background: var(--surface);
+  color: var(--navy);
+  border-color: var(--border);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--bg);
+}
+
+/* 7. Kartu --------------------------------------------------------------- */
+.feature-card,
+.knowledge-card,
+.about-card,
+.result-card {
+  background: var(--surface);
+  padding: 20px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.feature-card h3,
+.knowledge-card h3,
+.about-card h3 {
+  margin-bottom: 8px;
+}
+
+.feature-card p,
+.knowledge-card p,
+.about-card p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* 8. Form Inputs --------------------------------------------------------- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field > span {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.field input[type="text"],
+.field input[type="tel"] {
+  padding: 10px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  background: var(--surface);
+  color: var(--text);
+  min-height: 44px;
+  transition: border-color 0.15s ease;
+}
+
+.field input:focus {
+  outline: none;
+  border-color: var(--teal);
+}
+
+.field input:disabled {
+  background: var(--bg);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* 9. Aksesibilitas ------------------------------------------------------- */
+:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
