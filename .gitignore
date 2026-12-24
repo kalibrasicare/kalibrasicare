@@ -1,0 +1,14 @@
+# File sistem operasi
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Editor
+.vscode/
+*.code-workspace
+
+# Log
+*.log
+
+# File rahasia (jangan pernah commit)
+.env
