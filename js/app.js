@@ -1,6 +1,7 @@
 // KalibrasiCare — app.js
 // Tahap 5: Interactive Assistant
-// Tahap 7: Result Page, salin/unduh ringkasan, restart, panel persetujuan & input opsional
+// Tahap 7: Result Page, salin/unduh ringkasan, restart, panel persetujuan
+// Tahap 9: Integrasi pengiriman nyata ke backend Apps Script
 
 document.addEventListener('DOMContentLoaded', function () {
   var STORAGE_KEY = 'kalibrasicare_state_v1';
@@ -15,7 +16,10 @@ document.addEventListener('DOMContentLoaded', function () {
     facilityName: '',
     whatsapp: '',
     consentResearch: false,
-    consentContact: false
+    consentContact: false,
+    responseId: null,
+    submitted: false,
+    submitStatus: 'idle'
   };
 
   var els = {
@@ -68,7 +72,10 @@ document.addEventListener('DOMContentLoaded', function () {
       if (typeof parsed.whatsapp === 'string') state.whatsapp = parsed.whatsapp;
       if (typeof parsed.consentResearch === 'boolean') state.consentResearch = parsed.consentResearch;
       if (typeof parsed.consentContact === 'boolean') state.consentContact = parsed.consentContact;
+      if (typeof parsed.responseId === 'string') state.responseId = parsed.responseId;
+      if (typeof parsed.submitted === 'boolean') state.submitted = parsed.submitted;
 
+      state.submitStatus = 'idle';
       if (state.stepIndex < 0 || state.stepIndex >= STEPS.length) state.stepIndex = 0;
     } catch (e) {
       console.warn('[KalibrasiCare] Gagal memuat draft:', e);
@@ -90,6 +97,9 @@ document.addEventListener('DOMContentLoaded', function () {
     state.whatsapp = '';
     state.consentResearch = false;
     state.consentContact = false;
+    state.responseId = null;
+    state.submitted = false;
+    state.submitStatus = 'idle';
 
     if (els.consentResearch) els.consentResearch.checked = false;
     if (els.consentContact) els.consentContact.checked = false;
@@ -328,7 +338,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
-  // --- Result Page (Tahap 7) ---
+  // --- Result Page ---
 
   function renderResult() {
     if (!els.resultGrid) return;
@@ -336,7 +346,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     var note = (state.note || '').trim();
 
-    // 1. Jenis Fasilitas
     if (state.facility) {
       var f = findOptionById(DATA.facilityOptions, state.facility);
       if (f) {
@@ -349,7 +358,6 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     }
 
-    // 2. Instrumen Teridentifikasi
     if (state.instruments && state.instruments.length > 0) {
       var insts = state.instruments
         .map(function (id) { return findOptionById(DATA.instrumentOptions, id); })
@@ -367,7 +375,6 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     }
 
-    // 3. Riwayat Kalibrasi
     if (state.history) {
       var h = findOptionById(DATA.historyOptions, state.history);
       if (h) {
@@ -380,7 +387,6 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     }
 
-    // 4. Hambatan
     if (state.barriers && state.barriers.length > 0) {
       var bars = state.barriers
         .map(function (id) { return findOptionById(DATA.barrierOptions, id); })
@@ -398,7 +404,6 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     }
 
-    // 5. Checklist Persiapan (full)
     var checklist = buildPreparationChecklist(state);
     var c5 = document.createElement('div');
     c5.className = 'result-card full';
@@ -409,7 +414,6 @@ document.addEventListener('DOMContentLoaded', function () {
       '</ul>';
     els.resultGrid.appendChild(c5);
 
-    // 6. Rekomendasi Awal (full)
     var recs = buildRecommendations(state);
     var c6 = document.createElement('div');
     c6.className = 'result-card full';
@@ -554,7 +558,7 @@ document.addEventListener('DOMContentLoaded', function () {
     showSection('assistant');
   }
 
-  // --- Panel Pengiriman (Tahap 7: UI & persetujuan; backend dihubungkan pada Tahap 9) ---
+  // --- Panel Pengiriman (Tahap 9) ---
 
   function syncSubmissionForm() {
     if (els.consentResearch) els.consentResearch.checked = !!state.consentResearch;
@@ -564,44 +568,84 @@ document.addEventListener('DOMContentLoaded', function () {
       els.whatsappInput.value = state.whatsapp || '';
       els.whatsappInput.disabled = !state.consentContact;
     }
-    updateSubmitButton();
+    updateSubmissionUI();
   }
 
-  function updateSubmitButton() {
+  function updateSubmissionUI() {
     if (!els.btnSubmit) return;
-    var enabled = !!state.consentResearch;
-    els.btnSubmit.disabled = !enabled;
-    els.btnSubmit.textContent = 'Kirim Data Penelitian';
+
+    if (state.submitted) {
+      els.submissionStatus.className = 'submission-status success';
+      els.submissionStatus.textContent =
+        'Data sudah terkirim' +
+        (state.responseId ? ' (ID: ' + state.responseId + ')' : '') +
+        '. Terima kasih.';
+      els.btnSubmit.disabled = true;
+      els.btnSubmit.textContent = 'Sudah Terkirim';
+    } else if (state.submitStatus === 'loading') {
+      els.btnSubmit.disabled = true;
+      els.btnSubmit.textContent = 'Mengirim...';
+    } else if (state.submitStatus === 'error') {
+      els.btnSubmit.disabled = !state.consentResearch;
+      els.btnSubmit.textContent = 'Coba Kirim Lagi';
+    } else {
+      els.btnSubmit.disabled = !state.consentResearch;
+      els.btnSubmit.textContent = 'Kirim Data Penelitian';
+      if (els.submissionStatus && els.submissionStatus.classList.contains('success') === false) {
+        // biarkan kosong atau pesan sebelumnya
+      }
+    }
+
     if (els.submissionNote) {
-      els.submissionNote.textContent =
-        'Integrasi backend Google Sheets belum dihubungkan pada tahap ini (akan diaktifkan pada Tahap 9).';
+      els.submissionNote.textContent = Submission.isConfigured()
+        ? 'Data dikirim ke backend Google Sheets dan dikonfirmasi sebelum status sukses ditampilkan.'
+        : 'Mode demo: endpoint belum dikonfigurasi. Data tidak benar-benar dikirim.';
     }
   }
 
-  function handleSubmitClick() {
-    if (!state.consentResearch) return;
+  async function handleSubmitClick() {
+    if (state.submitted || state.submitStatus === 'loading') return;
+    if (!els.consentResearch || !els.consentResearch.checked) return;
 
-    if (els.submissionStatus) {
-      els.submissionStatus.className = 'submission-status loading';
+    state.facilityName = els.facilityNameInput ? els.facilityNameInput.value.trim() : '';
+    state.consentResearch = !!els.consentResearch.checked;
+    state.consentContact = !!(els.consentContact && els.consentContact.checked);
+    state.whatsapp = state.consentContact && els.whatsappInput ? els.whatsappInput.value.trim() : '';
+    saveState();
+
+    state.submitStatus = 'loading';
+    els.submissionStatus.className = 'submission-status loading';
+    els.submissionStatus.textContent = 'Mengirim data ke server...';
+    updateSubmissionUI();
+
+    var responseId = Submission.generateResponseId();
+    var payload = Submission.buildPayload(state, responseId);
+
+    var result = await Submission.send(payload);
+
+    if (result && result.ok) {
+      state.submitted = true;
+      state.responseId = result.response_id || responseId;
+      state.submitStatus = 'success';
+      saveState();
+      updateSubmissionUI();
+      if (result.demo) {
+        els.submissionStatus.textContent =
+          'Mode demo: data diterima secara lokal (ID: ' + state.responseId + ').';
+      } else {
+        els.submissionStatus.textContent =
+          'Data berhasil dikirim dan dikonfirmasi server (ID: ' + state.responseId + ').';
+      }
+      showToast('Data penelitian terkirim.');
+    } else {
+      state.submitStatus = 'error';
+      els.submissionStatus.className = 'submission-status error';
       els.submissionStatus.textContent =
-        'Persetujuan diterima. Backend belum dihubungkan pada Tahap 7 — pengiriman nyata akan diaktifkan di Tahap 9.';
+        'Gagal mengirim: ' + ((result && result.error) || 'Terjadi kesalahan tidak diketahui.') +
+        ' Data Anda tetap tersimpan di browser.';
+      updateSubmissionUI();
+      showToast('Pengiriman gagal. Silakan coba lagi.', true);
     }
-
-    var payloadPreview = {
-      timestamp: new Date().toISOString(),
-      facility_type: state.facility || '',
-      instruments: state.instruments,
-      calibration_history: state.history || '',
-      barriers: state.barriers,
-      optional_note: state.note || '',
-      facility_name_optional: state.facilityName || '',
-      consent_research: !!state.consentResearch,
-      consent_contact: !!state.consentContact,
-      whatsapp: state.consentContact ? (state.whatsapp || '') : ''
-    };
-
-    console.info('[KalibrasiCare][Tahap 7] Pratinjau payload pengiriman:', payloadPreview);
-    showToast('Pratinjau payload dicetak di Console (Tahap 7).');
   }
 
   // --- Event Listeners ---
@@ -622,7 +666,7 @@ document.addEventListener('DOMContentLoaded', function () {
     els.consentResearch.addEventListener('change', function () {
       state.consentResearch = this.checked;
       saveState();
-      updateSubmitButton();
+      updateSubmissionUI();
     });
   }
 
@@ -660,5 +704,5 @@ document.addEventListener('DOMContentLoaded', function () {
   syncSubmissionForm();
   showSection('home');
 
-  console.log('[KalibrasiCare] app.js Tahap 7 dimuat. Result page siap.');
+  console.log('[KalibrasiCare] app.js Tahap 9 dimuat. Pengiriman nyata siap.');
 });
