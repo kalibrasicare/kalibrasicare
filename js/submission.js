@@ -1,5 +1,6 @@
-// KalibrasiCare Ã¢â‚¬â€ submission.js
-// Tahap 9: pengiriman data ke Google Apps Script Web App (/exec).
+// KalibrasiCare — submission.js
+// Tahap 10.1: payload menyertakan field profil, jumlah/frekuensi, dokumen/jadwal, kebutuhan, tindak lanjut.
+// (Penulisan kolom teks rapi di Google Sheets dilakukan pada langkah backend berikutnya.)
 
 const Submission = (function () {
   var ENDPOINT_URL = 'https://script.google.com/macros/s/AKfycbxZLGHSE_gFJwK_ZmCvysUWy4zkKIe9Ir42DdUBx2zvLoHAbNJAA1yh-mbIrB0QU_-d/exec';
@@ -16,6 +17,7 @@ const Submission = (function () {
   }
 
   function buildPayload(state, responseId) {
+    var note = (state.note || '').trim();
     var hasOther =
       (state.instruments && state.instruments.indexOf('other') >= 0) ||
       (state.barriers && state.barriers.indexOf('other') >= 0);
@@ -23,17 +25,41 @@ const Submission = (function () {
     return {
       response_id: responseId,
       timestamp: new Date().toISOString(),
+      // Field lama dipertahankan agar Code.gs lama tetap berjalan sampai diperbarui
       facility_type: state.facility || '',
       instruments: state.instruments || [],
       calibration_history: state.history || '',
       barriers: state.barriers || [],
-      optional_note: hasOther ? (state.note || '') : '',
+      optional_note: hasOther ? note : '',
       facility_name_optional: state.facilityName || '',
       consent_research: state.consentResearch === true,
       consent_contact: state.consentContact === true,
       whatsapp: state.consentContact === true ? (state.whatsapp || '') : '',
       consent_version: CONSENT_VERSION,
-      source_version: '1.0.0'
+      source_version: '1.1.0',
+
+      // Field baru penelitian
+      respondent_role: state.role || '',
+      location: state.location || '',
+      instrument_count_range: state.count || '',
+      usage_frequency: state.frequency || '',
+      document_status: state.documents || '',
+      schedule_management: state.schedule || '',
+      information_needs: state.needs || [],
+      follow_up_interest: state.followUp || '',
+      // Label terbaca manusia untuk memudahkan backend berikutnya
+      facility_label: (typeof getLabel === 'function' && state.facility) ? getLabel('facilityOptions', state.facility) : '',
+      role_label: (typeof getLabel === 'function' && state.role) ? getLabel('roleOptions', state.role) : '',
+      location_label: (typeof getLabel === 'function' && state.location) ? getLabel('locationOptions', state.location) : '',
+      instruments_text: (typeof getInstrumentsText === 'function') ? getInstrumentsText(state, true) : '',
+      count_label: (typeof getLabel === 'function' && state.count) ? getLabel('countOptions', state.count) : '',
+      frequency_label: (typeof getLabel === 'function' && state.frequency) ? getLabel('frequencyOptions', state.frequency) : '',
+      history_label: (typeof getLabel === 'function' && state.history) ? getLabel('historyOptions', state.history) : '',
+      document_label: (typeof getLabel === 'function' && state.documents) ? getLabel('documentOptions', state.documents) : '',
+      schedule_label: (typeof getLabel === 'function' && state.schedule) ? getLabel('scheduleOptions', state.schedule) : '',
+      barriers_text: (typeof getBarriersText === 'function') ? getBarriersText(state, true) : '',
+      needs_text: (typeof getNeedsText === 'function') ? getNeedsText(state) : '',
+      follow_up_label: (typeof getLabel === 'function' && state.followUp) ? getLabel('followUpOptions', state.followUp) : ''
     };
   }
 

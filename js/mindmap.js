@@ -1,5 +1,6 @@
 // KalibrasiCare — mindmap.js
-// Tahap 6: Dynamic Mind Map (SVG bercabang di desktop, expandable vertikal di mobile)
+// Tahap 10.1: 5 cabang diperbarui sesuai 6 tahap asisten.
+// Menggunakan SVG bercabang di desktop dan <details> vertikal di mobile.
 
 const MindMap = (function () {
   var SVG_NS = 'http://www.w3.org/2000/svg';
@@ -12,7 +13,7 @@ const MindMap = (function () {
   }
 
   function findOption(list, id) {
-    if (!list) return null;
+    if (!list || !id) return null;
     for (var i = 0; i < list.length; i++) {
       if (list[i].id === id) return list[i];
     }
@@ -23,79 +24,126 @@ const MindMap = (function () {
     var branches = [];
     var note = (state.note || '').trim();
 
+    // Cabang 1: Profil
+    var profileChildren = [];
     if (state.facility) {
       var f = findOption(DATA.facilityOptions, state.facility);
-      if (f) {
-        branches.push({
-          key: 'facility',
-          label: 'Fasilitas',
-          colorClass: 'navy',
-          children: [{ key: 'facility-' + f.id, label: f.label }]
-        });
-      }
+      if (f) profileChildren.push({ key: 'f-' + f.id, label: f.label });
+    }
+    if (state.role) {
+      var r = findOption(DATA.roleOptions, state.role);
+      if (r) profileChildren.push({ key: 'r-' + r.id, label: r.label });
+    }
+    if (state.location) {
+      var l = findOption(DATA.locationOptions, state.location);
+      if (l) profileChildren.push({ key: 'l-' + l.id, label: l.label });
+    }
+    if (profileChildren.length) {
+      branches.push({
+        key: 'profile',
+        label: 'Profil',
+        colorClass: 'navy',
+        children: profileChildren
+      });
     }
 
+    // Cabang 2: Instrumen & Penggunaan
+    var instChildren = [];
     if (state.instruments && state.instruments.length > 0) {
-      var instChildren = [];
       state.instruments.forEach(function (id) {
         var item = findOption(DATA.instrumentOptions, id);
         if (!item) return;
         var label = item.label;
-        if (id === 'other' && note) label = 'Lainnya (' + note + ')';
+        if (id === 'other' && note) label = 'Lainnya: ' + note;
         instChildren.push({ key: 'inst-' + id, label: label });
       });
-      if (instChildren.length) {
-        branches.push({
-          key: 'instruments',
-          label: 'Instrumen',
-          colorClass: 'teal',
-          children: instChildren
-        });
+      if (state.count) {
+        var c = findOption(DATA.countOptions, state.count);
+        if (c) instChildren.push({ key: 'count-' + c.id, label: 'Jumlah: ' + c.label });
+      }
+      if (state.frequency) {
+        var fr = findOption(DATA.frequencyOptions, state.frequency);
+        if (fr) instChildren.push({ key: 'freq-' + fr.id, label: 'Frekuensi: ' + fr.label });
       }
     }
+    if (instChildren.length) {
+      branches.push({
+        key: 'instruments',
+        label: 'Instrumen',
+        colorClass: 'teal',
+        children: instChildren
+      });
+    }
 
+    // Cabang 3: Riwayat & Dokumen
+    var histChildren = [];
     if (state.history) {
       var h = findOption(DATA.historyOptions, state.history);
-      if (h) {
-        branches.push({
-          key: 'history',
-          label: 'Riwayat',
-          colorClass: 'amber',
-          children: [{ key: 'history-' + h.id, label: h.label }]
-        });
-      }
+      if (h) histChildren.push({ key: 'h-' + h.id, label: 'Riwayat: ' + h.label });
+    }
+    if (state.documents) {
+      var d = findOption(DATA.documentOptions, state.documents);
+      if (d) histChildren.push({ key: 'd-' + d.id, label: 'Dokumen: ' + d.label });
+    }
+    if (state.schedule) {
+      var sc = findOption(DATA.scheduleOptions, state.schedule);
+      if (sc) histChildren.push({ key: 'sc-' + sc.id, label: 'Jadwal: ' + sc.label });
+    }
+    if (histChildren.length) {
+      branches.push({
+        key: 'history',
+        label: 'Riwayat & Dokumen',
+        colorClass: 'amber',
+        children: histChildren
+      });
     }
 
+    // Cabang 4: Hambatan & Kebutuhan
+    var barChildren = [];
     if (state.barriers && state.barriers.length > 0) {
-      var barChildren = [];
       state.barriers.forEach(function (id) {
         var b = findOption(DATA.barrierOptions, id);
         if (!b) return;
         var label = b.label;
-        if (id === 'other' && note) label = 'Lainnya (' + note + ')';
+        if (id === 'other' && note) label = 'Lainnya: ' + note;
         barChildren.push({ key: 'barrier-' + id, label: label });
       });
-      if (barChildren.length) {
-        branches.push({
-          key: 'barriers',
-          label: 'Hambatan',
-          colorClass: 'green',
-          children: barChildren
-        });
-      }
+    }
+    if (state.needs && state.needs.length > 0) {
+      state.needs.forEach(function (id) {
+        var n = findOption(DATA.needOptions, id);
+        if (!n) return;
+        barChildren.push({ key: 'need-' + id, label: 'Butuh: ' + n.label });
+      });
+    }
+    if (barChildren.length) {
+      branches.push({
+        key: 'barriers',
+        label: 'Hambatan & Kebutuhan',
+        colorClass: 'green',
+        children: barChildren
+      });
     }
 
+    // Cabang 5: Hasil & Tindak Lanjut (muncul bila alur inti terisi)
     if (
       state.facility &&
       state.instruments && state.instruments.length > 0 &&
       state.history &&
       state.barriers && state.barriers.length > 0
     ) {
+      var resultChildren = [];
+      if (state.followUp) {
+        var fu = findOption(DATA.followUpOptions, state.followUp);
+        if (fu) resultChildren.push({ key: 'fu-' + fu.id, label: 'Tindak lanjut: ' + fu.label });
+      } else {
+        resultChildren.push({ key: 'ready', label: 'Ringkasan & rekomendasi siap' });
+      }
       branches.push({
         key: 'result',
         label: 'Hasil Awal',
         colorClass: 'teal',
-        children: [{ key: 'result-ready', label: 'Ringkasan & rekomendasi siap' }]
+        children: resultChildren
       });
     }
 
@@ -134,13 +182,12 @@ const MindMap = (function () {
     var paddingY = 24;
     var childRowH = 36;
     var childGap = 6;
-    var branchGap = 24;
+    var branchGap = 22;
 
     var rootX = 82;
-    var childX = width - 90;
+    var childX = width - 92;
     var branchX = Math.round(rootX + (childX - rootX) * 0.44);
 
-    // Hitung tinggi blok tiap cabang agar tidak bertumpuk
     var layout = [];
     var totalBranchesHeight = 0;
 
@@ -165,7 +212,6 @@ const MindMap = (function () {
 
     var rootY = totalHeight / 2;
 
-    // Root node
     var rootNode = createNode('Kebutuhan Kalibrasi', 'mm-root', rootX, rootY);
     wrapper.appendChild(rootNode);
 
@@ -188,14 +234,11 @@ const MindMap = (function () {
         ? cursorY + item.blockH / 2
         : (childYs[0] + childYs[childYs.length - 1]) / 2;
 
-      // Garis root -> cabang
       createCurve(svg, rootX, rootY, branchX, branchY);
 
-      // Node cabang
       var branchNode = createNode(branch.label, 'mm-branch ' + branch.colorClass, branchX, branchY);
       wrapper.appendChild(branchNode);
 
-      // Garis cabang -> anak & node anak
       branch.children.forEach(function (child, cIdx) {
         var cy = childYs[cIdx];
         createCurve(svg, branchX, branchY, childX, cy);
@@ -295,12 +338,10 @@ const MindMap = (function () {
     }
   }
 
-  // Responsif saat ukuran jendela berubah (debounced)
   window.addEventListener('resize', function () {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () {
       if (lastContainer && lastState && document.body.contains(lastContainer)) {
-        // Hanya render ulang jika container terlihat (tidak display:none)
         if (lastContainer.offsetParent !== null) {
           render(lastContainer, lastState);
         }

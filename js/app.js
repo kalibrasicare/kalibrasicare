@@ -1,17 +1,24 @@
 // KalibrasiCare — app.js
-// Tahap 5: Interactive Assistant
-// Tahap 7: Result Page, salin/unduh ringkasan, restart, panel persetujuan
-// Tahap 9: Integrasi pengiriman nyata ke backend Apps Script
+// Tahap 10.1: 6 tahap pertanyaan kondisional, feedback kontekstual setiap klik,
+// hasil terstruktur, dan tetap mempertahankan ID, navigasi, salin/unduh, serta submission.
 
 document.addEventListener('DOMContentLoaded', function () {
-  var STORAGE_KEY = 'kalibrasicare_state_v1';
+  var STORAGE_KEY = 'kalibrasicare_state_v2';
 
   var state = {
-    stepIndex: 0,
+    currentStepId: 'facility',
     facility: null,
+    role: null,
+    location: null,
     instruments: [],
+    count: null,
+    frequency: null,
     history: null,
+    documents: null,
+    schedule: null,
     barriers: [],
+    needs: [],
+    followUp: null,
     note: '',
     facilityName: '',
     whatsapp: '',
@@ -21,6 +28,8 @@ document.addEventListener('DOMContentLoaded', function () {
     submitted: false,
     submitStatus: 'idle'
   };
+
+  var lastFeedback = null;
 
   var els = {
     progressFill: document.getElementById('progressFill'),
@@ -62,21 +71,27 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!raw) return;
       var parsed = JSON.parse(raw);
 
-      if (typeof parsed.stepIndex === 'number') state.stepIndex = parsed.stepIndex;
-      if (parsed.facility !== undefined) state.facility = parsed.facility;
+      var keys = [
+        'currentStepId', 'facility', 'role', 'location', 'count', 'frequency',
+        'history', 'documents', 'schedule', 'followUp', 'note', 'facilityName',
+        'whatsapp', 'responseId'
+      ];
+      keys.forEach(function (k) {
+        if (parsed[k] !== undefined) state[k] = parsed[k];
+      });
       if (Array.isArray(parsed.instruments)) state.instruments = parsed.instruments;
-      if (parsed.history !== undefined) state.history = parsed.history;
       if (Array.isArray(parsed.barriers)) state.barriers = parsed.barriers;
-      if (typeof parsed.note === 'string') state.note = parsed.note;
-      if (typeof parsed.facilityName === 'string') state.facilityName = parsed.facilityName;
-      if (typeof parsed.whatsapp === 'string') state.whatsapp = parsed.whatsapp;
+      if (Array.isArray(parsed.needs)) state.needs = parsed.needs;
       if (typeof parsed.consentResearch === 'boolean') state.consentResearch = parsed.consentResearch;
       if (typeof parsed.consentContact === 'boolean') state.consentContact = parsed.consentContact;
-      if (typeof parsed.responseId === 'string') state.responseId = parsed.responseId;
       if (typeof parsed.submitted === 'boolean') state.submitted = parsed.submitted;
 
       state.submitStatus = 'idle';
-      if (state.stepIndex < 0 || state.stepIndex >= STEPS.length) state.stepIndex = 0;
+
+      // Pastikan currentStepId valid terhadap langkah aktif
+      var active = getActiveSteps(state);
+      var found = active.some(function (s) { return s.id === state.currentStepId; });
+      if (!found && active.length) state.currentStepId = active[0].id;
     } catch (e) {
       console.warn('[KalibrasiCare] Gagal memuat draft:', e);
     }
@@ -87,11 +102,19 @@ document.addEventListener('DOMContentLoaded', function () {
       localStorage.removeItem(STORAGE_KEY);
     } catch (e) {}
 
-    state.stepIndex = 0;
+    state.currentStepId = 'facility';
     state.facility = null;
+    state.role = null;
+    state.location = null;
     state.instruments = [];
+    state.count = null;
+    state.frequency = null;
     state.history = null;
+    state.documents = null;
+    state.schedule = null;
     state.barriers = [];
+    state.needs = [];
+    state.followUp = null;
     state.note = '';
     state.facilityName = '';
     state.whatsapp = '';
@@ -100,6 +123,7 @@ document.addEventListener('DOMContentLoaded', function () {
     state.responseId = null;
     state.submitted = false;
     state.submitStatus = 'idle';
+    lastFeedback = null;
 
     if (els.consentResearch) els.consentResearch.checked = false;
     if (els.consentContact) els.consentContact.checked = false;
@@ -125,13 +149,21 @@ document.addEventListener('DOMContentLoaded', function () {
     console.log('[KalibrasiCare] Section aktif:', id);
   }
 
-  function updateProgress() {
-    var total = STEPS.length + 1;
-    var current = Math.min(state.stepIndex + 1, total);
+  function getCurrentIndex(activeSteps) {
+    for (var i = 0; i < activeSteps.length; i++) {
+      if (activeSteps[i].id === state.currentStepId) return i;
+    }
+    return 0;
+  }
+
+  function updateProgress(activeSteps, idx) {
+    var total = activeSteps.length;
+    var current = idx + 1;
     var pct = (current / total) * 100;
     if (els.progressFill) els.progressFill.style.width = pct + '%';
     if (els.progressLabel) {
-      els.progressLabel.textContent = 'Langkah ' + (state.stepIndex + 1) + ' dari ' + total;
+      var stage = activeSteps[idx] ? activeSteps[idx].stage : '';
+      els.progressLabel.textContent = 'Langkah ' + current + ' dari ' + total + (stage ? ' • ' + stage : '');
     }
   }
 
@@ -140,11 +172,10 @@ document.addEventListener('DOMContentLoaded', function () {
     var isSelected = false;
 
     if (isMulti) {
-      if (step.id === 'instruments') isSelected = state.instruments.indexOf(opt.id) >= 0;
-      if (step.id === 'barriers') isSelected = state.barriers.indexOf(opt.id) >= 0;
+      var arr = state[step.id] || [];
+      isSelected = arr.indexOf(opt.id) >= 0;
     } else {
-      if (step.id === 'facility') isSelected = state.facility === opt.id;
-      if (step.id === 'history') isSelected = state.history === opt.id;
+      isSelected = state[step.id] === opt.id;
     }
 
     var btn = document.createElement('button');
@@ -165,28 +196,33 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function handleChoice(step, opt) {
     if (step.type === 'multi') {
-      if (step.id === 'instruments') {
-        var idx = state.instruments.indexOf(opt.id);
-        if (idx >= 0) state.instruments.splice(idx, 1);
-        else state.instruments.push(opt.id);
-      } else if (step.id === 'barriers') {
-        if (opt.id === 'none') {
-          state.barriers = state.barriers.indexOf('none') >= 0 ? [] : ['none'];
-        } else {
-          state.barriers = state.barriers.filter(function (x) { return x !== 'none'; });
-          var bidx = state.barriers.indexOf(opt.id);
-          if (bidx >= 0) state.barriers.splice(bidx, 1);
-          else state.barriers.push(opt.id);
+      var arr = state[step.id] ? state[step.id].slice() : [];
+
+      if (step.exclusiveId && opt.id === step.exclusiveId) {
+        arr = arr.indexOf(opt.id) >= 0 ? [] : [opt.id];
+      } else if (opt.id === 'none') {
+        arr = arr.indexOf('none') >= 0 ? [] : ['none'];
+      } else {
+        if (step.exclusiveId) {
+          arr = arr.filter(function (x) { return x !== step.exclusiveId; });
         }
+        arr = arr.filter(function (x) { return x !== 'none'; });
+        var idx = arr.indexOf(opt.id);
+        if (idx >= 0) arr.splice(idx, 1);
+        else arr.push(opt.id);
       }
+
+      state[step.id] = arr;
     } else {
-      if (step.id === 'facility') {
-        state.facility = state.facility === opt.id ? null : opt.id;
-      } else if (step.id === 'history') {
-        state.history = state.history === opt.id ? null : opt.id;
+      state[step.id] = (state[step.id] === opt.id) ? null : opt.id;
+
+      // Aturan kondisional: jika riwayat diubah menjadi 'never', kosongkan dokumen
+      if (step.id === 'history' && opt.id === 'never') {
+        state.documents = null;
       }
     }
 
+    lastFeedback = opt.info || step.info || null;
     saveState();
     renderAssistant();
   }
@@ -245,17 +281,19 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     } else {
       var list = document.createElement('div');
-      list.className = 'choice-list' + (options.length <= 4 ? ' two-col' : '');
+      list.className = 'choice-list two-col';
       options.forEach(function (opt) {
         list.appendChild(createChoiceButton(step, opt));
       });
       area.appendChild(list);
     }
 
-    if (step.info) {
+    // Info kontekstual: tampilkan feedback terakhir bila ada, atau info tahap
+    var infoText = lastFeedback || step.info;
+    if (infoText) {
       var info = document.createElement('div');
       info.className = 'info-box';
-      info.textContent = step.info;
+      info.textContent = infoText;
       area.appendChild(info);
     }
 
@@ -289,37 +327,47 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
-  function updateButtons(step) {
-    if (els.btnBack) els.btnBack.disabled = state.stepIndex === 0;
-    if (!els.btnNext) return;
-
-    var canProceed = false;
-    if (step) {
-      if (step.id === 'facility') canProceed = !!state.facility;
-      else if (step.id === 'instruments') canProceed = state.instruments.length > 0;
-      else if (step.id === 'history') canProceed = !!state.history;
-      else if (step.id === 'barriers') canProceed = state.barriers.length > 0;
+  function canProceed(step) {
+    if (!step) return false;
+    if (step.type === 'multi') {
+      return !!(state[step.id] && state[step.id].length > 0);
     }
-
-    els.btnNext.disabled = !canProceed;
-    els.btnNext.textContent =
-      state.stepIndex >= STEPS.length - 1 ? 'Lihat Hasil' : 'Lanjut';
+    return !!state[step.id];
   }
 
   function renderAssistant() {
-    if (state.stepIndex >= STEPS.length) state.stepIndex = STEPS.length - 1;
-    updateProgress();
-    var step = STEPS[state.stepIndex];
+    var activeSteps = getActiveSteps(state);
+    if (!activeSteps.length) return;
+
+    var idx = getCurrentIndex(activeSteps);
+    if (idx < 0 || idx >= activeSteps.length) idx = 0;
+    state.currentStepId = activeSteps[idx].id;
+
+    updateProgress(activeSteps, idx);
+
+    var step = activeSteps[idx];
     renderQuestion(step);
-    updateButtons(step);
+
+    if (els.btnBack) els.btnBack.disabled = idx === 0;
+    if (els.btnNext) {
+      els.btnNext.disabled = !canProceed(step);
+      els.btnNext.textContent = idx >= activeSteps.length - 1 ? 'Lihat Hasil' : 'Lanjut';
+    }
+
     if (typeof MindMap !== 'undefined' && MindMap.render) {
       MindMap.render(els.mindmapWrapper, state);
     }
   }
 
   function goNext() {
-    if (state.stepIndex < STEPS.length - 1) {
-      state.stepIndex++;
+    var activeSteps = getActiveSteps(state);
+    var idx = getCurrentIndex(activeSteps);
+    var step = activeSteps[idx];
+    if (!canProceed(step)) return;
+
+    lastFeedback = null;
+    if (idx < activeSteps.length - 1) {
+      state.currentStepId = activeSteps[idx + 1].id;
       saveState();
       renderAssistant();
     } else {
@@ -329,8 +377,12 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function goBack() {
-    if (state.stepIndex > 0) {
-      state.stepIndex--;
+    var activeSteps = getActiveSteps(state);
+    var idx = getCurrentIndex(activeSteps);
+    lastFeedback = null;
+
+    if (idx > 0) {
+      state.currentStepId = activeSteps[idx - 1].id;
       saveState();
       renderAssistant();
     } else {
@@ -338,91 +390,134 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
-  // --- Result Page ---
+  // --- Result Page terstruktur ---
+
+  function makeTag(text) {
+    return '<span class="result-tag">' + escapeHtml(text) + '</span>';
+  }
 
   function renderResult() {
     if (!els.resultGrid) return;
     els.resultGrid.innerHTML = '';
 
-    var note = (state.note || '').trim();
+    var hasCore = !!(state.facility && state.instruments.length > 0 && state.history && state.barriers.length > 0);
+    var readinessLabel = hasCore ? 'Profil Awal Lengkap' : 'Perlu Melengkapi Data';
+    var readinessNote = hasCore
+      ? 'Ringkasan awal Anda sudah cukup untuk dijadikan bahan konsultasi. Kesesuaian ruang lingkup tetap dikonfirmasi ke penyedia.'
+      : 'Lengkapi pilihan di halaman Asisten agar rekomendasi lebih spesifik.';
 
-    if (state.facility) {
-      var f = findOptionById(DATA.facilityOptions, state.facility);
-      if (f) {
-        var c1 = document.createElement('div');
-        c1.className = 'result-card';
-        c1.innerHTML =
-          '<h3>Jenis Fasilitas</h3>' +
-          '<div class="result-tags"><span class="result-tag">' + escapeHtml(f.label) + '</span></div>';
-        els.resultGrid.appendChild(c1);
-      }
+    var summaryCard = document.createElement('div');
+    summaryCard.className = 'result-card full';
+    summaryCard.innerHTML =
+      '<h3>Kesiapan Ringkasan</h3>' +
+      '<span class="badge">' + readinessLabel + '</span>' +
+      '<p style="margin-top:8px;color:var(--muted);font-size:14px;">' + escapeHtml(readinessNote) + '</p>';
+    els.resultGrid.appendChild(summaryCard);
+
+    // 1. Profil Fasilitas
+    var profileTags = [];
+    if (state.facility) profileTags.push(makeTag(getLabel('facilityOptions', state.facility)));
+    if (state.role) profileTags.push(makeTag(getLabel('roleOptions', state.role)));
+    if (state.location) profileTags.push(makeTag(getLabel('locationOptions', state.location)));
+    if (profileTags.length) {
+      var c1 = document.createElement('div');
+      c1.className = 'result-card';
+      c1.innerHTML = '<h3>Profil Fasilitas</h3><div class="result-tags">' + profileTags.join('') + '</div>';
+      els.resultGrid.appendChild(c1);
     }
 
-    if (state.instruments && state.instruments.length > 0) {
-      var insts = state.instruments
-        .map(function (id) { return findOptionById(DATA.instrumentOptions, id); })
-        .filter(Boolean);
-      if (insts.length) {
-        var c2 = document.createElement('div');
-        c2.className = 'result-card';
-        var tags = insts.map(function (i) {
-          var lbl = i.label;
-          if (i.id === 'other' && note) lbl = 'Lainnya: ' + note;
-          return '<span class="result-tag">' + escapeHtml(lbl) + '</span>';
-        }).join('');
-        c2.innerHTML = '<h3>Instrumen Teridentifikasi</h3><div class="result-tags">' + tags + '</div>';
-        els.resultGrid.appendChild(c2);
-      }
+    // 2. Instrumen & Penggunaan
+    var instText = getInstrumentsText(state, true);
+    var instTags = [];
+    if (instText) {
+      instText.split(',').forEach(function (t) {
+        var clean = t.trim();
+        if (clean) instTags.push(makeTag(clean));
+      });
+    }
+    if (state.count) instTags.push(makeTag('Jumlah: ' + getLabel('countOptions', state.count)));
+    if (state.frequency) instTags.push(makeTag('Penggunaan: ' + getLabel('frequencyOptions', state.frequency)));
+    if (instTags.length) {
+      var c2 = document.createElement('div');
+      c2.className = 'result-card';
+      c2.innerHTML =
+        '<h3>Instrumen & Penggunaan</h3>' +
+        '<div class="result-tags">' + instTags.join('') + '</div>' +
+        '<p style="margin-top:10px;font-size:12px;color:var(--muted);">' +
+        'Status ruang lingkup tiap instrumen perlu dikonfirmasi berdasarkan spesifikasi alat, parameter pengukuran, metode, dan laboratorium yang relevan.' +
+        '</p>';
+      els.resultGrid.appendChild(c2);
     }
 
-    if (state.history) {
-      var h = findOptionById(DATA.historyOptions, state.history);
-      if (h) {
-        var c3 = document.createElement('div');
-        c3.className = 'result-card';
-        c3.innerHTML =
-          '<h3>Riwayat Kalibrasi</h3>' +
-          '<div class="result-tags"><span class="result-tag">' + escapeHtml(h.label) + '</span></div>';
-        els.resultGrid.appendChild(c3);
-      }
+    // 3. Riwayat, Dokumen & Jadwal
+    var histTags = [];
+    if (state.history) histTags.push(makeTag('Riwayat: ' + getLabel('historyOptions', state.history)));
+    if (state.documents) histTags.push(makeTag('Dokumen: ' + getLabel('documentOptions', state.documents)));
+    if (state.schedule) histTags.push(makeTag('Jadwal: ' + getLabel('scheduleOptions', state.schedule)));
+    if (histTags.length) {
+      var c3 = document.createElement('div');
+      c3.className = 'result-card';
+      c3.innerHTML = '<h3>Riwayat, Dokumen & Jadwal</h3><div class="result-tags">' + histTags.join('') + '</div>';
+      els.resultGrid.appendChild(c3);
     }
 
-    if (state.barriers && state.barriers.length > 0) {
-      var bars = state.barriers
-        .map(function (id) { return findOptionById(DATA.barrierOptions, id); })
-        .filter(Boolean);
-      if (bars.length) {
-        var c4 = document.createElement('div');
-        c4.className = 'result-card';
-        var btags = bars.map(function (b) {
-          var lbl = b.label;
-          if (b.id === 'other' && note) lbl = 'Lainnya: ' + note;
-          return '<span class="result-tag">' + escapeHtml(lbl) + '</span>';
-        }).join('');
-        c4.innerHTML = '<h3>Hambatan</h3><div class="result-tags">' + btags + '</div>';
-        els.resultGrid.appendChild(c4);
-      }
+    // 4. Hambatan & Kebutuhan
+    var barTags = [];
+    var barriersText = getBarriersText(state, true);
+    if (barriersText) {
+      barriersText.split(',').forEach(function (t) {
+        var clean = t.trim();
+        if (clean) barTags.push(makeTag(clean));
+      });
+    }
+    if (barTags.length) {
+      var c4 = document.createElement('div');
+      c4.className = 'result-card';
+      c4.innerHTML = '<h3>Hambatan</h3><div class="result-tags">' + barTags.join('') + '</div>';
+      els.resultGrid.appendChild(c4);
     }
 
+    var needsText = getNeedsText(state);
+    if (needsText) {
+      var c5 = document.createElement('div');
+      c5.className = 'result-card';
+      var needTags = needsText.split(',').map(function (t) {
+        return makeTag(t.trim());
+      }).filter(function (x) { return x; });
+      c5.innerHTML = '<h3>Kebutuhan Informasi</h3><div class="result-tags">' + needTags.join('') + '</div>';
+      els.resultGrid.appendChild(c5);
+    }
+
+    if (state.followUp) {
+      var cFu = document.createElement('div');
+      cFu.className = 'result-card';
+      cFu.innerHTML =
+        '<h3>Tindak Lanjut</h3>' +
+        '<div class="result-tags">' + makeTag(getLabel('followUpOptions', state.followUp)) + '</div>';
+      els.resultGrid.appendChild(cFu);
+    }
+
+    // 5. Checklist Persiapan (full)
     var checklist = buildPreparationChecklist(state);
-    var c5 = document.createElement('div');
-    c5.className = 'result-card full';
-    c5.innerHTML =
+    var cList = document.createElement('div');
+    cList.className = 'result-card full';
+    cList.innerHTML =
       '<h3>Yang Perlu Dipersiapkan</h3>' +
       '<ul class="recommendation-list">' +
       checklist.map(function (item) { return '<li>' + escapeHtml(item) + '</li>'; }).join('') +
       '</ul>';
-    els.resultGrid.appendChild(c5);
+    els.resultGrid.appendChild(cList);
 
+    // 6. Rekomendasi & Langkah Berikutnya (full)
     var recs = buildRecommendations(state);
-    var c6 = document.createElement('div');
-    c6.className = 'result-card full';
-    c6.innerHTML =
-      '<h3>Rekomendasi Awal</h3>' +
+    var cRec = document.createElement('div');
+    cRec.className = 'result-card full';
+    cRec.innerHTML =
+      '<h3>Rekomendasi Awal & Langkah Berikutnya</h3>' +
       '<ul class="recommendation-list">' +
       recs.map(function (r) { return '<li>' + escapeHtml(r) + '</li>'; }).join('') +
       '</ul>';
-    els.resultGrid.appendChild(c6);
+    els.resultGrid.appendChild(cRec);
 
     syncSubmissionForm();
   }
@@ -433,41 +528,28 @@ document.addEventListener('DOMContentLoaded', function () {
     lines.push('==================================================');
     lines.push('');
 
-    if (state.facility) {
-      var f = findOptionById(DATA.facilityOptions, state.facility);
-      if (f) lines.push('Jenis Fasilitas: ' + f.label);
-    }
+    lines.push('PROFIL FASILITAS:');
+    lines.push('- Jenis Fasilitas: ' + (state.facility ? getLabel('facilityOptions', state.facility) : '-'));
+    lines.push('- Posisi: ' + (state.role ? getLabel('roleOptions', state.role) : '-'));
+    lines.push('- Wilayah: ' + (state.location ? getLabel('locationOptions', state.location) : '-'));
 
-    if (state.instruments && state.instruments.length > 0) {
-      var instLabels = state.instruments
-        .map(function (id) {
-          var i = findOptionById(DATA.instrumentOptions, id);
-          return i ? i.label : null;
-        })
-        .filter(Boolean);
-      if (instLabels.length) lines.push('Instrumen: ' + instLabels.join(', '));
-    }
+    lines.push('');
+    lines.push('INSTRUMEN & PENGGUNAAN:');
+    lines.push('- Instrumen: ' + (getInstrumentsText(state, true) || '-'));
+    lines.push('- Kisaran Jumlah: ' + (state.count ? getLabel('countOptions', state.count) : '-'));
+    lines.push('- Frekuensi Penggunaan: ' + (state.frequency ? getLabel('frequencyOptions', state.frequency) : '-'));
 
-    if (state.history) {
-      var h = findOptionById(DATA.historyOptions, state.history);
-      if (h) lines.push('Riwayat Kalibrasi: ' + h.label);
-    }
+    lines.push('');
+    lines.push('RIWAYAT, DOKUMEN & JADWAL:');
+    lines.push('- Riwayat Kalibrasi: ' + (state.history ? getLabel('historyOptions', state.history) : '-'));
+    lines.push('- Ketersediaan Dokumen: ' + (state.documents ? getLabel('documentOptions', state.documents) : '-'));
+    lines.push('- Pengelolaan Jadwal: ' + (state.schedule ? getLabel('scheduleOptions', state.schedule) : '-'));
 
-    if (state.barriers && state.barriers.length > 0) {
-      var barLabels = state.barriers
-        .map(function (id) {
-          var b = findOptionById(DATA.barrierOptions, id);
-          return b ? b.label : null;
-        })
-        .filter(Boolean);
-      if (barLabels.length) lines.push('Hambatan: ' + barLabels.join(', '));
-    }
-
-    var note = (state.note || '').trim();
-    var hasOther =
-      (state.instruments && state.instruments.indexOf('other') >= 0) ||
-      (state.barriers && state.barriers.indexOf('other') >= 0);
-    if (hasOther && note) lines.push('Catatan tambahan: ' + note);
+    lines.push('');
+    lines.push('HAMBATAN & KEBUTUHAN:');
+    lines.push('- Hambatan: ' + (getBarriersText(state, true) || '-'));
+    lines.push('- Kebutuhan Informasi: ' + (getNeedsText(state) || '-'));
+    lines.push('- Tindak Lanjut: ' + (state.followUp ? getLabel('followUpOptions', state.followUp) : '-'));
 
     lines.push('');
     lines.push('YANG PERLU DIPERSIAPKAN:');
@@ -558,7 +640,7 @@ document.addEventListener('DOMContentLoaded', function () {
     showSection('assistant');
   }
 
-  // --- Panel Pengiriman (Tahap 9) ---
+  // --- Submission ---
 
   function syncSubmissionForm() {
     if (els.consentResearch) els.consentResearch.checked = !!state.consentResearch;
@@ -591,9 +673,6 @@ document.addEventListener('DOMContentLoaded', function () {
     } else {
       els.btnSubmit.disabled = !state.consentResearch;
       els.btnSubmit.textContent = 'Kirim Data Penelitian';
-      if (els.submissionStatus && els.submissionStatus.classList.contains('success') === false) {
-        // biarkan kosong atau pesan sebelumnya
-      }
     }
 
     if (els.submissionNote) {
@@ -648,7 +727,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
-  // --- Event Listeners ---
+  // --- Events ---
   document.querySelectorAll('[data-nav]').forEach(function (btn) {
     btn.addEventListener('click', function (e) {
       e.preventDefault();
@@ -698,11 +777,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
   if (els.btnSubmit) els.btnSubmit.addEventListener('click', handleSubmitClick);
 
-  // --- Inisialisasi ---
+  // --- Init ---
   loadState();
   renderAssistant();
   syncSubmissionForm();
   showSection('home');
 
-  console.log('[KalibrasiCare] app.js Tahap 9 dimuat. Pengiriman nyata siap.');
+  console.log('[KalibrasiCare] app.js Tahap 10.1 dimuat. Asisten 6 tahap & hasil terstruktur siap.');
 });
