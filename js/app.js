@@ -1,4 +1,4 @@
-// KalibrasiCare Ã¢â‚¬â€ app.js
+// KalibrasiCare ---- app.js
 // Tahap 10.1: 6 tahap pertanyaan kondisional, feedback kontekstual setiap klik,
 // hasil terstruktur, dan tetap mempertahankan ID, navigasi, salin/unduh, serta submission.
 
@@ -163,7 +163,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (els.progressFill) els.progressFill.style.width = pct + '%';
     if (els.progressLabel) {
       var stage = activeSteps[idx] ? activeSteps[idx].stage : '';
-      els.progressLabel.textContent = 'Langkah ' + current + ' dari ' + total + (stage ? ' Ã¢â‚¬Â¢ ' + stage : '');
+      els.progressLabel.textContent = 'Langkah ' + current + ' dari ' + total + (stage ? ' ---- ' + stage : '');
     }
   }
 
@@ -524,7 +524,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function buildSummaryText() {
     var lines = [];
-    lines.push('KALIBRASICARE Ã¢â‚¬â€ RINGKASAN KEBUTUHAN AWAL KALIBRASI');
+    lines.push('KALIBRASICARE ---- RINGKASAN KEBUTUHAN AWAL KALIBRASI');
     lines.push('==================================================');
     lines.push('');
 
@@ -661,7 +661,7 @@ document.addEventListener('DOMContentLoaded', function () {
       els.submissionStatus.innerHTML =
         '<strong>Terima kasih!</strong> Jawaban Anda telah tersimpan' +
         (state.responseId ? ' (ID: ' + escapeHtml(state.responseId) + ')' : '') +
-        '.<div class="status-sub">Inisiatif FEB Universitas Andalas — bukan layanan resmi IDSurvey/SUCOFINDO.</div>';
+        '.<div class="status-sub">Inisiatif FEB Universitas Andalas - bukan layanan resmi IDSurvey/SUCOFINDO.</div>';
       els.btnSubmit.disabled = true;
       els.btnSubmit.textContent = 'Sudah Terkirim';
     } else if (state.submitStatus === 'loading') {

@@ -1,4 +1,4 @@
-// KalibrasiCare â€” data.js
+// KalibrasiCare - data.js
 // Tahap 10.1: perluasan opsi, 6 tahap asisten, logika kondisional, rekomendasi terstruktur
 
 const DATA = {
@@ -71,8 +71,8 @@ const DATA = {
 
   countOptions: [
     { id: '1', label: '1 unit', info: 'Jumlah satu unit memudahkan pendataan awal.' },
-    { id: '2_5', label: '2â€“5 unit', info: 'Kelompokkan alat sejenis untuk memudahkan pemeriksaan.' },
-    { id: '6_10', label: '6â€“10 unit', info: 'Dengan jumlah ini, inventaris tertulis sangat membantu.' },
+    { id: '2_5', label: '2-5 unit', info: 'Kelompokkan alat sejenis untuk memudahkan pemeriksaan.' },
+    { id: '6_10', label: '6-10 unit', info: 'Dengan jumlah ini, inventaris tertulis sangat membantu.' },
     { id: 'gt_10', label: 'Lebih dari 10 unit', info: 'Prioritaskan alat berdasarkan frekuensi penggunaan.' },
     { id: 'unknown', label: 'Tidak mengetahui', info: 'Tidak masalah; dapat dicek bertahap melalui catatan internal.' }
   ],

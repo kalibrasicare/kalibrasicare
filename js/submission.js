@@ -1,4 +1,4 @@
-﻿// KalibrasiCare â€” submission.js
+// KalibrasiCare - submission.js
 // Tahap 10.1: payload menyertakan field profil, jumlah/frekuensi, dokumen/jadwal, kebutuhan, tindak lanjut.
 // (Penulisan kolom teks rapi di Google Sheets dilakukan pada langkah backend berikutnya.)
 

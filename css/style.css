@@ -1,5 +1,5 @@
 /* ==========================================================================
-   KalibrasiCare — Design System
+   KalibrasiCare - Design System
    Identitas: Clinical Porcelain & Deep Petrol (Clean Healthcare Technology)
    Tipografi: DM Sans
    ========================================================================== */
@@ -971,7 +971,7 @@ p { color: var(--text); }
   line-height: 1;
   flex-shrink: 0;
 }
-.faq[open] summary::after { content: '−'; }
+.faq[open] summary::after { content: '-'; }
 .faq p { margin-top: 10px; font-size: 14px; color: var(--text); line-height: 1.6; }
 
 .about-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 24px; }
